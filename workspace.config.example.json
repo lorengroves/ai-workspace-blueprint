@@ -1,0 +1,186 @@
+{
+  "schema_version": "1.0.0",
+  "owner": {
+    "name": "Alex Example",
+    "handle": "alex",
+    "pronouns": "they/them",
+    "decision_channel": "chat"
+  },
+  "workspace_root": "~/Workspace",
+  "timezone": "America/Los_Angeles",
+  "topology": {
+    "kind": "umbrella",
+    "notes": "umbrella = a root Git repository coordinating projects; multi_repo = a workspace index coordinating standalone repositories"
+  },
+  "orchestrator": {
+    "name": "Orchestrator",
+    "tier": "oracle",
+    "write_policy": "markdown_only",
+    "reply_interval_s": 180,
+    "max_calls_before_reply": 30
+  },
+  "models": {
+    "default_tier": "builder",
+    "tiers": {
+      "builder": {
+        "provider": "OpenAI",
+        "family": "openai",
+        "model": "your-code-model-id",
+        "cli": "codex",
+        "cost_vu": 1,
+        "telemetry": "attributed"
+      },
+      "architect": {
+        "provider": "Anthropic",
+        "family": "anthropic",
+        "model": "your-strong-coding-model-id",
+        "cli": "claude",
+        "cost_vu": 2,
+        "telemetry": "attributed"
+      },
+      "oracle": {
+        "provider": "Anthropic",
+        "family": "anthropic",
+        "model": "your-deep-reasoning-model-id",
+        "cli": "claude",
+        "cost_vu": 40,
+        "telemetry": "attributed"
+      },
+      "economy": {
+        "provider": "OpenSource",
+        "family": "economy",
+        "model": "your-low-cost-reasoning-model-id",
+        "cli": "economy_agent",
+        "cost_vu": 1,
+        "telemetry": "attributed"
+      },
+      "reader": {
+        "provider": "Anthropic",
+        "family": "anthropic",
+        "model": "your-fast-summarizer-model-id",
+        "cli": "claude",
+        "cost_vu": 1,
+        "telemetry": "attributed"
+      }
+    }
+  },
+  "adapters": {
+    "worktree": {
+      "kind": "git_tmux",
+      "options": {
+        "worktrees_dir": "~/Workspace/.worktrees",
+        "branch_prefix": "swarm/"
+      }
+    },
+    "wake": {
+      "kind": "jsonl",
+      "options": {
+        "path": "~/Workspace/.swarm/wake.jsonl",
+        "socket_path": "wake.sock",
+        "webhook_url_env": "WAKE_WEBHOOK_URL"
+      }
+    },
+    "telemetry": {
+      "kind": "none",
+      "options": {
+        "otel_endpoint": "http://127.0.0.1:4318",
+        "headroom_snapshot": "scripts/examples/headroom.example.json"
+      }
+    },
+    "daemon": {
+      "kind": "systemd",
+      "options": {
+        "label_prefix": "workspace"
+      }
+    },
+    "visual": {
+      "kind": "none",
+      "options": {
+        "screenshot_dir": "~/Workspace/.swarm/frames"
+      }
+    }
+  },
+  "guardrails": {
+    "delegation_only": "shadow",
+    "git_safety": "enforce",
+    "turn_budget": "shadow",
+    "link_verification": "off",
+    "turn_budget_calls": 30,
+    "code_extensions": [
+      ".py",
+      ".swift",
+      ".ts",
+      ".tsx",
+      ".js",
+      ".sh",
+      ".html",
+      ".css",
+      ".json",
+      ".plist",
+      ".yaml",
+      ".yml",
+      ".toml"
+    ]
+  },
+  "projects": [
+    {
+      "path": "web-app",
+      "kind": "standalone",
+      "purpose": "Customer portal with React, TypeScript, and Vite",
+      "stacks": [
+        "JavaScript/TypeScript"
+      ],
+      "owner_doc": "web-app/CLAUDE.md"
+    },
+    {
+      "path": "api-service",
+      "kind": "standalone",
+      "purpose": "Python API for customer workflows and background jobs",
+      "stacks": [
+        "Python"
+      ],
+      "owner_doc": "api-service/CLAUDE.md"
+    },
+    {
+      "path": "shared-kit",
+      "kind": "standalone",
+      "purpose": "Shared TypeScript schemas, design tokens, and client utilities",
+      "stacks": [
+        "JavaScript/TypeScript"
+      ],
+      "owner_doc": "shared-kit/CLAUDE.md"
+    },
+    {
+      "path": "scripts",
+      "kind": "root-tracked",
+      "purpose": "Control-plane scripts: router, evaluator, git safety",
+      "owner_doc": "AGENTS.md"
+    },
+    {
+      "path": "_docs",
+      "kind": "root-tracked",
+      "purpose": "Specs, protocols, routing table, task cards",
+      "owner_doc": "AGENTS.md"
+    }
+  ],
+  "services": [
+    {
+      "name": "wake-bridge",
+      "kind": "daemon",
+      "command": "python3 adapters/wake_adapter.py --kind unix_socket serve",
+      "health": "socket:wake.sock",
+      "restart": "always",
+      "description": "Wake Bridge listener: records Pidgin lines from workers"
+    },
+    {
+      "name": "telemetry-collector",
+      "kind": "docker",
+      "image": "otel/opentelemetry-collector:0.114.0",
+      "ports": [
+        "127.0.0.1:4318:4318"
+      ],
+      "health": "http://127.0.0.1:4318",
+      "restart": "unless-stopped"
+    }
+  ]
+}

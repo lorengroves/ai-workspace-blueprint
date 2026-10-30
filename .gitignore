@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.swarm/
+.worktrees/
+.rescue/
+workspace.config.json
+.claudestate.md
+.agents-active.md
+*.env
+.env*

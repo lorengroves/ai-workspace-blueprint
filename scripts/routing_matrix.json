@@ -1,0 +1,77 @@
+{
+  "schema_version": "1.0.0",
+  "name": "routing_matrix",
+  "description": "Single machine-readable source of truth for the v3 routing matrix. scripts/route.py loads it; scripts/verify_routing_docs.py checks specs/ROUTING_TABLE.md against it. Tier ids are roles; workspace.config.json maps each role to a concrete provider and model.",
+  "mission_header_fields": ["mission", "wave", "piece", "contract_sha", "locked_tests"],
+  "evidence_classes": ["diff+verify", "doc+trace", "verdict", "doc", "visual"],
+  "tiers": {
+    "builder": {"role": "mechanical code with a proving command", "family": "openai"},
+    "architect": {"role": "multi-file refactors, visual artifacts, reviewer of economy work", "family": "anthropic"},
+    "oracle": {"role": "plan gates, research, hard bugs, final QA verdicts", "family": "anthropic"},
+    "economy": {"role": "default cross-family reviewer and first fallback for the oracle", "family": "economy"},
+    "reader": {"role": "read and summarise, Foreman watching", "family": "anthropic"}
+  },
+  "reviewer_rules": {
+    "maker_ne_reviewer_family": true,
+    "default_reviewer": "economy",
+    "never_self_review": true
+  },
+  "trust": {
+    "window_days": 30,
+    "min_outcomes": 20,
+    "trust_floor": 0.5
+  },
+  "penalty": {
+    "min_tasks": 20,
+    "merge_floor": 0.3,
+    "max_cost_ratio": 2.0,
+    "prefer_fallback": true
+  },
+  "envelopes": {
+    "E1": {"name": "Lean", "turns": 15, "out_tok": 8000, "wall_min": 15, "cost_usd": 3, "beat_s": 30},
+    "E2": {"name": "Standard", "turns": 40, "out_tok": 16000, "wall_min": 45, "cost_usd": 10, "beat_s": 60},
+    "E3": {"name": "Extended", "turns": 120, "out_tok": 32000, "wall_min": 120, "cost_usd": 30, "beat_s": 120},
+    "E4": {"name": "Compute", "turns": 120, "out_tok": 32000, "wall_min": 240, "cost_usd": 60, "beat_s": 300, "gpu": true, "one_at_a_time": true}
+  },
+  "maps": {
+    "M0": {"name": "Verdict", "grammar": "review -> done", "cap": 1},
+    "M1": {"name": "Direct", "grammar": "(build -> verify)1 -> done", "cap": 1},
+    "M2": {"name": "Reviewed", "grammar": "(build -> verify)n -> review -> done", "cap": 2},
+    "M3": {"name": "Gated", "grammar": "gate -> (build -> verify)n -> review -> done", "cap": 3},
+    "M4": {"name": "Partitioned", "grammar": "gate -> parallel pieces -> integrate -> review(whole) -> done", "cap": 4}
+  },
+  "teams": {
+    "F0": {"name": "Solo", "seats": 1},
+    "F1": {"name": "Maker + Reviewer", "seats": 2},
+    "F1-J": {"name": "Reviewer only", "seats": 1},
+    "F2": {"name": "Gate, then build", "seats": 3},
+    "F3": {"name": "Partition", "seats": 0},
+    "F4": {"name": "Investigator + Hostile", "seats": 2},
+    "F5": {"name": "Panel", "seats": 2},
+    "F6": {"name": "Quorum", "seats": 3, "quorum": 2}
+  },
+  "shapes": {
+    "S1": {"name": "Micro-fix", "primary_tier": "builder", "substitute_tiers": ["economy", "architect"], "default_team": "F0", "default_envelope": "E1", "default_map": "M1", "evidence_class": "diff+verify"},
+    "S2": {"name": "Scoped change", "primary_tier": "builder", "substitute_tiers": ["economy", "architect"], "default_team": "F0", "default_envelope": "E2", "default_map": "M1", "evidence_class": "diff+verify"},
+    "S3": {"name": "Feature / refactor", "primary_tier": "builder", "substitute_tiers": ["architect", "economy"], "default_team": "F1", "default_envelope": "E3", "default_map": "M3", "evidence_class": "diff+verify"},
+    "S4": {"name": "Partitionable build", "primary_tier": "builder", "substitute_tiers": ["architect", "economy"], "default_team": "F3", "default_envelope": "E2", "default_map": "M4", "evidence_class": "diff+verify"},
+    "S5": {"name": "Investigation / RCA", "primary_tier": "builder", "substitute_tiers": ["architect", "economy"], "default_team": "F4", "default_envelope": "E3", "default_map": "M3", "evidence_class": "doc+trace"},
+    "S6": {"name": "Plan / design gate", "primary_tier": "builder", "substitute_tiers": ["oracle", "economy"], "default_team": "F5", "default_envelope": "E1", "default_map": "M0", "evidence_class": "verdict"},
+    "S7": {"name": "Review / audit", "primary_tier": "economy", "substitute_tiers": ["oracle", "architect"], "default_team": "F1-J", "default_envelope": "E2", "default_map": "M0", "evidence_class": "doc"},
+    "S8": {"name": "Read / summarise", "primary_tier": "reader", "substitute_tiers": ["economy", "architect"], "default_team": "F0", "default_envelope": "E1", "default_map": "M1", "evidence_class": "doc"},
+    "S9": {"name": "Research / write", "primary_tier": "oracle", "substitute_tiers": ["architect", "economy"], "default_team": "F1", "default_envelope": "E3", "default_map": "M3", "evidence_class": "doc"},
+    "S10": {"name": "Visual artifact", "primary_tier": "architect", "substitute_tiers": [], "default_team": "F1", "default_envelope": "E4", "default_map": "M2", "evidence_class": "visual"}
+  },
+  "headroom_rows": [
+    {"row": 0, "condition": "meter_stale", "action": "treat_as_collision", "reason": "meter_stale"},
+    {"row": 1, "condition": "no_reading", "action": "never_a_maker", "reason": "no_reading"},
+    {"row": 2, "condition": "collision_and_short_runway", "action": "substitute_or_shrink", "reason": "collision"},
+    {"row": 3, "condition": "collision_but_covered", "action": "dispatch_cross_family_reviewer", "reason": "collision_reviewer"},
+    {"row": 4, "condition": "weekly_cap", "action": "makers_to_other_provider", "reason": "weekly_cap"},
+    {"row": 5, "condition": "wallet_low", "action": "treat_as_row_2", "reason": "wallet"},
+    {"row": 6, "condition": "builder_runway_low", "action": "treat_as_row_2", "reason": "collision"},
+    {"row": 7, "condition": "fleet_throttle", "action": "no_new_e4_one_e3_per_pool", "reason": "fleet_throttle"},
+    {"row": 8, "condition": "otherwise", "action": "preset_as_is", "reason": "shape_default"}
+  ],
+  "reason_codes": ["shape_default", "oracle_collision", "oracle_runway", "oracle_429", "oracle_unavailable", "weekly_cap", "cost_efficient_advisor", "telemetry_restricted", "manual_override", "meter_stale", "no_reading", "collision", "wallet", "fleet_throttle", "seat_unavailable", "no_eligible_tier"]
+}

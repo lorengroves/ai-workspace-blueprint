@@ -1,0 +1,13 @@
+{
+  "snapshot_at": "2026-01-01T00:00:00Z",
+  "note": "Illustrative numbers only. Point adapters.telemetry.options.headroom_snapshot at a live meter URL or a file your collector refreshes.",
+  "pools": {
+    "builder": {"state": "ok", "verdict": "clear", "runway_hr": 700.0, "weekly_percent": 12},
+    "architect": {"state": "ok", "verdict": "collision", "runway_hr": 28.0, "weekly_percent": 61},
+    "oracle": {"state": "ok", "verdict": "collision", "runway_hr": 0.0, "weekly_percent": 61},
+    "economy": {"state": "ok", "verdict": "clear", "runway_hr": 400.0, "weekly_percent": 0},
+    "reader": {"state": "ok", "verdict": "watch", "runway_hr": 50.0, "weekly_percent": 61}
+  },
+  "trust": {"builder": 0.82, "architect": 0.9, "oracle": 0.95, "economy": 0.74, "reader": 0.88},
+  "fleet": {"cost_day_ratio": 1.4}
+}

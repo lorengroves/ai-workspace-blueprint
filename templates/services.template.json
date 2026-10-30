@@ -1,0 +1,7 @@
+{
+  "schema_version": "1.0.0",
+  "workspace_root": "{{WORKSPACE_ROOT}}",
+  "daemon_supervisor": "{{DAEMON_KIND}}",
+  "generated_at": "{{GENERATED_AT}}",
+  "services": {{SERVICES_JSON}}
+}

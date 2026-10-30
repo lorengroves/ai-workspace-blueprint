@@ -1,0 +1,165 @@
+---
+id: PRD-AIW-001
+title: AI Workspace Master Product Requirements
+type: prd
+status: template
+related: [ENG-AIW-001, ARC-WORKSPACE-001]
+---
+
+# AI Workspace Master Product Requirements
+
+> [!IMPORTANT]
+> The product is a personal control plane: one builder delegates work to a staff of AI agents
+> running concurrently on one machine and gets back verified, reviewable results. Success is
+> measured in **accepted results per unit of owner attention**.
+
+## 1. The opportunity
+
+A builder with several model subscriptions and several projects can run many coding agents at
+once. The workstation turns that raw parallelism into dependable output:
+
+| Capability | What it gives the builder |
+|:---|:---|
+| Isolated execution | each agent builds in its own worktree, so parallel work merges cleanly |
+| Evidence-backed completion | each DONE arrives with the command output that proves it and an independent review |
+| Economical routing | mechanical edits run on 1 VU tiers and deep reasoning runs where it pays off |
+| Live status | heartbeats show who is working, and quota pressure reroutes work automatically |
+| Calm attention | the orchestrator replies on a steady cadence and wakes the builder for decisions |
+
+## 2. Capability map
+
+```mermaid
+flowchart TB
+  Root(["AI Workspace"]) --> Plan["Plan"]
+  Root --> Build["Build"]
+  Root --> Prove["Prove"]
+  Root --> Run["Run"]
+
+  Plan --> P1["Task cards"]
+  Plan --> P2["Shape router"]
+  Plan --> P3["Advisor gate"]
+
+  Build --> B1["Isolated worktrees"]
+  Build --> B2["5-tier staff"]
+  Build --> B3["Foreman watcher"]
+
+  Prove --> V1["Receipt evaluator"]
+  Prove --> V2["Cross-family review"]
+  Prove --> V3["Rehearsal-first merge"]
+
+  Run --> R1["Wake Bridge"]
+  Run --> R2["Guardrail hooks"]
+  Run --> R3["Reboot manifest"]
+```
+
+## 3. Personas
+
+| Persona | Need | Successful outcome |
+|:---|:---|:---|
+| Builder (owner) | delegate with clear scope, keep consequential decisions | a reviewable result, its evidence, explicit blockers |
+| Orchestrator agent | plan, route and verify while staff writes code | cards that workers finish from the card alone |
+| Worker agent | find the right repo, work in its claimed paths, prove its work | correct worktree, scoped claim, reproducible verify command |
+| Reviewer agent | judge independently of the maker | diff, verify output, a different model family |
+| Operator (often the owner) | bring services back after a reboot | a manifest, health probes, read-back evidence |
+
+## 4. User journeys
+
+### The builder
+
+```mermaid
+journey
+  title A builder's day with the workstation
+  section Morning
+    Read the overnight executive summary: 5: Builder
+    Approve two plans with /delegate: 5: Builder
+  section Midday
+    Answer one BLOCKED decision: 4: Builder
+    Glance at heartbeats on the Wake Bridge: 5: Builder
+  section Evening
+    Review merge receipts: 5: Builder
+    Queue the next wave: 5: Builder
+```
+
+### The AI staff
+
+```mermaid
+journey
+  title One task through the AI staff
+  section Plan
+    Orchestrator writes the card: 5: Orchestrator
+    Advisor returns GO: 5: Advisor
+  section Build
+    Maker ACKs in its worktree: 5: Maker
+    Maker posts PROG each beat: 5: Maker
+    Maker commits and writes DONE: 5: Maker
+  section Prove
+    Reviewer from another family reads the diff: 5: Reviewer
+    Evaluator reruns and returns MERGE_READY: 5: Evaluator
+```
+
+| Journey | Flow | Evidence |
+|:---|:---|:---|
+| Approved work | intent, card, route, isolated worker, verify, review, merge | routing record, DONE file, review PASS, merge receipt |
+| Advisor request | the named seat answers, or reports `seat_unavailable` | the observed model matches the pinned seat |
+| Relay handoff | commit, state file, BLOCKED handoff, successor ACK | HEAD hash in the handoff meta |
+| Service recovery | read the manifest, probe identity, repair with approval | health response bodies with timestamps |
+| New project | Stage 1 scan classifies it, AGENTS.md and disposition updated together | `verify_agents_disposition.py` OK |
+
+## 5. Velocity and quality targets
+
+| Target | Measure | Goal |
+|:---|:---|:---|
+| Isolated execution | workers with their own worktree path and branch | 100 percent |
+| Trustworthy completion | merges backed by verify output, plus review where the team requires one | 100 percent |
+| Economical routing | dispatches carrying a routing record | 100 percent |
+| Durable status | tasks ending in exactly one DONE or ERR, or a BLOCKED handoff | 100 percent |
+| Owner attention | orchestrator replies within the turn budget | every turn |
+| Tier trust | MERGED / (MERGED + QUARANTINED) per tier, trailing 30 days | at or above the 0.50 floor |
+| Kit privacy | `verify_sanitized.py` result before publishing | `OK` |
+
+## 6. Requirements
+
+| Id | Requirement | Acceptance |
+|:---|:---|:---|
+| PRD-1 | Every task is described by a card that is the worker's entire prompt | a cold worker finishes from the card alone |
+| PRD-2 | Every dispatch is routed by shape and headroom, with a routing record | `route.py` output is pasted on the card |
+| PRD-3 | Every worker runs isolated | each task has its own worktree path and branch |
+| PRD-4 | Every worker reports through the Wake Bridge on a heartbeat | silence beyond the stall window triggers a respawn |
+| PRD-5 | DONE is a claim until the evaluator returns MERGE_READY | QUARANTINED work stays off the main branch |
+| PRD-6 | The orchestrator writes Markdown | the delegation hook routes code writes to staff in `enforce` |
+| PRD-7 | Work carries across budget limits | handoff file plus BLOCKED; successor resumes in the same worktree |
+| PRD-8 | Outward actions carry owner approval | sends, pushes, purchases and host control are gated |
+| PRD-9 | Every adapter slot is replaceable | models, worktree, wake, telemetry, daemon and visual chosen in config |
+| PRD-10 | The kit is clean to share | `verify_sanitized.py` exits 0 before publishing |
+
+## 7. Safeguards
+
+| Situation | Safeguard |
+|:---|:---|
+| a merged commit and an installed behavior | read installed files and jobs back after install |
+| a guardrail in shadow mode | AGENTS.md lists each guardrail's mode |
+| a gap in telemetry | reported as unknown cost |
+| a state file and the repository disagree | successors reconcile with `git log` before acting |
+| a provider outage | ladders span two or more provider families |
+
+## 8. Architecture
+
+```mermaid
+flowchart LR
+  Owner["Owner: intent and decisions"] --> Card["Task card and routing"]
+  Card --> Worker["Isolated worker"]
+  Worker --> Result["Artifact and verify output"]
+  Result --> Review["Cross-family review"]
+  Review --> Receipt["Evaluator and merge receipt"]
+  Worker --> Status["Wake Bridge"]
+  Worker --> Metrics["Telemetry and headroom"]
+  Status --> Owner
+  Metrics --> Card
+```
+
+Details: [AI_WORKSPACE_MASTER_ENG.md](AI_WORKSPACE_MASTER_ENG.md) and [ARCHITECTURE.md](ARCHITECTURE.md).
+
+## 9. Scope
+
+The workstation is one owner's platform, running on their own machine. It works alongside each
+project's own PRD, CI and release process, and it keeps outward actions in the owner's hands.
