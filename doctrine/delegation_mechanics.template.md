@@ -10,16 +10,27 @@ Read this before a full card, a non-default tier, an advisor gate, or a relaunch
 are cited from the directive.
 
 ```mermaid
-flowchart TD
-  Task["New task"] --> Size{"One maker, one file set, E1, one proving command?"}
+flowchart TB
+  Task["New task"] --> Size{"Quick-card sized?<br/>one maker, one proof"}
   Size -->|"yes"| Quick["Quick card<br/>evaluator gates it"]
-  Size -->|"larger"| Full["Full card<br/>routing header + Foreman"]
-  Full --> Gate["Advisor gate: GO, GO-WITH-CHANGES, STOP"]
-  Gate --> Run["Dispatch with envelope and beat"]
+  Size -->|"no"| Full["Full card<br/>routing header + Foreman"]
+  Full --> Gate{"Advisor gate<br/>GO, CHANGES, STOP"}
+  Gate -->|"GO"| Run["Dispatch<br/>envelope + beat"]
   Quick --> Run
-  Run --> Report["ACK, PROG each beat, DONE with proof"]
-  Run --> Relay["Handoff at three quarters of budget"]
-  Relay --> Run
+  Run --> Report["Signals<br/>ACK, PROG, DONE + proof"]
+  Run <-->|"75% budget"| Relay["Relay handoff"]
+  class Run ctrl
+  class Report ok
+  class Size,Gate gate
+  class Relay infra
+  class Quick,Full store
+  class Task human
+  classDef ctrl fill:#4f46e5,stroke:#3730a3,color:#ffffff
+  classDef ok fill:#047857,stroke:#065f46,color:#ffffff
+  classDef gate fill:#b45309,stroke:#92400e,color:#ffffff
+  classDef infra fill:#475569,stroke:#334155,color:#ffffff
+  classDef store fill:#0e7490,stroke:#155e75,color:#ffffff
+  classDef human fill:#7c3aed,stroke:#5b21b6,color:#ffffff
 ```
 
 ## 1. Token economy

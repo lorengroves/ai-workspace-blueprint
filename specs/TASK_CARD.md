@@ -13,24 +13,31 @@ carries everything the worker needs to finish, verify and report. Routing values
 ```mermaid
 flowchart TB
   subgraph Card["Task card"]
-    H["Routing header<br/>shape, team, envelope, map"]
-    G["Goal + Done means (EARS)"]
-    D["Deliverable<br/>Path, Own, Commit, DONE file"]
-    C["Context<br/>orient per G2, read first, known traps"]
-    K["Constraints<br/>envelope, standing rules"]
+    direction LR
+    H["Routing header<br/>shape, team, envelope"]
+    G["Goal + Done means"]
+    C["Context<br/>orient, traps"]
+    K["Constraints<br/>standing rules"]
+    D["Deliverable<br/>Path, Own, DONE file"]
     V["Verification<br/>Run + Expect"]
-    R["Return format + Handoff"]
+    R["Return format<br/>+ Handoff"]
   end
-  H -->|"parsed by"| Eval["evaluator.py"]
-  H -->|"sets budget and beat"| Foreman["Foreman"]
-  G --> Worker["Worker agent"]
-  D --> Worker
-  C --> Worker
-  K --> Worker
-  V -->|"rerun by"| Eval
-  D -->|"Own: scope check"| Eval
-  R --> Done[("DONE detail file")]
-  Worker --> Done
+  H -->|"budget, beat"| Foreman["Foreman"]
+  G & C & K & D --> Worker["Worker agent"]
+  H -->|"parsed"| Eval{"evaluator.py"}
+  D -->|"Own scope"| Eval
+  V -->|"rerun"| Eval
+  Worker --> Done[("DONE detail file")]
+  R --> Done
+  style Card fill:none,stroke:#94a3b8,stroke-dasharray:4 3,color:#7d8590
+  classDef ctrl fill:#4f46e5,stroke:#3730a3,color:#ffffff
+  classDef gate fill:#b45309,stroke:#92400e,color:#ffffff
+  classDef infra fill:#475569,stroke:#334155,color:#ffffff
+  classDef store fill:#0e7490,stroke:#155e75,color:#ffffff
+  class H,G,C,K,D,V,R,Done store
+  class Foreman ctrl
+  class Worker infra
+  class Eval gate
 ```
 
 | Card section | Who reads it | What it drives |
@@ -132,9 +139,15 @@ them untouched.
 
 ```mermaid
 flowchart LR
-  W["Worker"] -->|"writes"| F[("done-task-id.md<br/>5 sections + fenced verify output")]
+  W["Worker"] -->|"writes"| F[("done-task-id.md<br/>5 sections + verify fence")]
   F -->|"path in proof:"| P["DONE Pidgin line"]
-  P --> E["evaluator.py checks sections and fence"]
+  P --> E{"evaluator.py<br/>checks sections, fence"}
+  classDef gate fill:#b45309,stroke:#92400e,color:#ffffff
+  classDef infra fill:#475569,stroke:#334155,color:#ffffff
+  classDef store fill:#0e7490,stroke:#155e75,color:#ffffff
+  class W infra
+  class F,P store
+  class E gate
 ```
 
 The worker writes `_docs/swarms/<swarm-id>/done-<task-id>.md` before posting DONE. It contains the

@@ -13,22 +13,22 @@ and every finding intact.
 ```mermaid
 sequenceDiagram
   autonumber
-  participant A as Agent (attempt n)
-  participant Git as Branch in worktree
+  participant A as Agent n
+  participant Git as Branch
   participant File as .claudestate.md
-  participant Bus as Wake Bridge
+  participant Bus as Wake bus
   participant Sup as Supervisor
-  participant B as Successor (attempt n+1)
+  participant B as Agent n+1
   A->>Git: commit explicit paths
-  A->>File: goal, next steps, HEAD, verify command
-  A->>Bus: BLOCKED kind:handoff,file,hash,tier
+  A->>File: goal, next steps, HEAD, verify
+  A->>Bus: BLOCKED kind:handoff
   A->>A: exit 0
   Bus->>Sup: handoff event
-  Sup->>B: launch in the same worktree, chosen tier
+  Sup->>B: launch, same worktree
   B->>File: read state
-  B->>Git: git log --oneline -10, git status --short
-  B->>Bus: ACK kind:resume,from:hash
-  B->>B: continue from Exact Next Steps
+  B->>Git: git log, git status
+  B->>Bus: ACK kind:resume
+  B->>B: continue Exact Next Steps
 ```
 
 ## When to hand off
@@ -91,14 +91,20 @@ Hand off at the first of:
 ## Rescue ladder
 
 ```mermaid
-flowchart TD
-  H["Handoff received"] --> Q{"How is the work going?"}
+flowchart TB
+  H["Handoff received"] --> Q{"How is it going?"}
   Q -->|"on track"| Same["Same tier<br/>clean handoff"]
-  Q -->|"deadlock, repeated failure, design confusion"| Up["One tier up"]
-  Q -->|"mechanical remainder: tests, formatting, docs"| Down["One tier down"]
-  Same --> Eval["Evaluator gates the unreviewed work"]
+  Q -->|"stuck"| Up["One tier up<br/>deadlock, repeat failure"]
+  Q -->|"mechanical"| Down["One tier down<br/>tests, format, docs"]
+  Same --> Eval["Evaluator gates<br/>unreviewed work"]
   Up --> Eval
   Down --> Eval
+  classDef ctrl fill:#4f46e5,stroke:#3730a3,color:#ffffff
+  classDef gate fill:#b45309,stroke:#92400e,color:#ffffff
+  classDef store fill:#0e7490,stroke:#155e75,color:#ffffff
+  class H store
+  class Q,Eval gate
+  class Same,Up,Down ctrl
 ```
 
 | Situation | Successor tier |

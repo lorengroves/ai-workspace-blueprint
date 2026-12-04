@@ -13,15 +13,23 @@ lines.
 
 ```mermaid
 flowchart LR
-  W["Worker"] -->|"wake_adapter.py post"| V{"Validate<br/>status, 15-word payload, DONE proof"}
+  W["Worker"] -->|"post"| V{"Validate<br/>status, 15 words, proof"}
+  V -.->|"event id"| W
   V -->|"valid"| Bus[("JSONL bus<br/>durable history")]
-  Bus --> Out["Outward channel<br/>socket, webhook, telegram, matrix, desktop"]
-  Bus --> Sup["Supervisor<br/>newest line per task id"]
+  Bus --> Out["Outward channel<br/>socket, chat, desktop"]
+  Bus --> Sup["Supervisor<br/>newest per task"]
   Sup --> State[("tasks_state.json")]
   Sup --> Push{"Push router"}
   Push -->|"DONE, BLOCKED, ERR"| Orch["Orchestrator wakes"]
   Push -->|"ACK, PROG"| Live["Liveness only"]
-  V -->|"event id wke-ns"| W
+  classDef ctrl fill:#4f46e5,stroke:#3730a3,color:#ffffff
+  classDef gate fill:#b45309,stroke:#92400e,color:#ffffff
+  classDef infra fill:#475569,stroke:#334155,color:#ffffff
+  classDef store fill:#0e7490,stroke:#155e75,color:#ffffff
+  class W,Out,Sup,Live infra
+  class V,Push gate
+  class Bus,State store
+  class Orch ctrl
 ```
 
 ## Syntax
@@ -45,13 +53,23 @@ stateDiagram-v2
   [*] --> ACK
   ACK --> PROG
   PROG --> PROG: every beat
-  PROG --> BLOCKED: dependency, decision or handoff
+  PROG --> BLOCKED: dependency or decision
   BLOCKED --> PROG: cleared
   PROG --> DONE: proof attached
   PROG --> ERR: log attached
   DONE --> [*]
   ERR --> [*]
-  BLOCKED --> [*]: handoff to successor
+  BLOCKED --> [*]: handoff
+  classDef ctrl fill:#4f46e5,stroke:#3730a3,color:#ffffff
+  classDef ok fill:#047857,stroke:#065f46,color:#ffffff
+  classDef gate fill:#b45309,stroke:#92400e,color:#ffffff
+  classDef infra fill:#475569,stroke:#334155,color:#ffffff
+  classDef fail fill:#b91c1c,stroke:#991b1b,color:#ffffff
+  class ACK ctrl
+  class PROG infra
+  class BLOCKED gate
+  class DONE ok
+  class ERR fail
 ```
 
 | Code | Meaning | Metadata |

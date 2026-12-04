@@ -22,7 +22,15 @@ assumption, update the assumption.
 
 ```mermaid
 flowchart LR
-    Orient["Orient (G2)"] --> Route["Route (C17)"] --> Delegate["Delegate (C2/C5)"] --> Verify["Verify (G7/C14)"] --> Merge["Merge (G4)"]
+    Orient["Orient<br/>G2"] --> Route["Route<br/>C17"] --> Delegate["Delegate<br/>C2, C5"] --> Verify["Verify<br/>G7, C14"] --> Merge["Merge<br/>G4"]
+    class Orient,Route ctrl
+    class Merge ok
+    class Verify gate
+    class Delegate infra
+    classDef ctrl fill:#4f46e5,stroke:#3730a3,color:#ffffff
+    classDef ok fill:#047857,stroke:#065f46,color:#ffffff
+    classDef gate fill:#b45309,stroke:#92400e,color:#ffffff
+    classDef infra fill:#475569,stroke:#334155,color:#ffffff
 ```
 
 Run workspace commands from `{{WORKSPACE_ROOT}}`. Run the installer from your blueprint kit.

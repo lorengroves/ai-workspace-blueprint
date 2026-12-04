@@ -13,9 +13,20 @@ verified link builds trust. So every final answer follows this contract, and
 ```mermaid
 flowchart LR
   Answer["Final answer"] --> Footer["Files footer"]
-  Footer --> Hook{"enforce_links.py on Stop"}
-  Hook -->|"every target exists"| Done(["Turn ends"])
-  Hook -->|"a target needs repair"| Fix["Repair the link"] --> Hook
+  Footer --> Hook{"Links resolve?<br/>enforce_links.py"}
+  Hook -->|"yes"| Done(["Turn ends"])
+  Hook -->|"no"| Fix["Repair link"]
+  Fix --> Hook
+  class Answer ctrl
+  class Done ok
+  class Hook gate
+  class Footer store
+  class Fix fail
+  classDef ctrl fill:#4f46e5,stroke:#3730a3,color:#ffffff
+  classDef ok fill:#047857,stroke:#065f46,color:#ffffff
+  classDef gate fill:#b45309,stroke:#92400e,color:#ffffff
+  classDef store fill:#0e7490,stroke:#155e75,color:#ffffff
+  classDef fail fill:#b91c1c,stroke:#991b1b,color:#ffffff
 ```
 
 ## Rules

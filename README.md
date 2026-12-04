@@ -34,29 +34,10 @@ checks the plan, the router picks the right staff tier, and each staff agent bui
 Git worktree. The Evaluator and Safe Merge Gate verify every receipt, and the Push/Wake Bridge
 brings the result straight back to the Orchestrator.
 
-```mermaid
-flowchart TB
-  Human(["Human Builder"]) -->|"/delegate intent"| Orch["CTO/CPO Orchestrator<br/>plans, routes, verifies"]
-  Orch -->|"plan + task card"| Gate{"Advisor Gate<br/>GO / GO-WITH-CHANGES"}
-  Gate -->|"GO verdict"| Router["Shape Router<br/>route.py, S1-S10"]
-  Router --> Staff
-
-  subgraph Staff["5-Tier Staff, each in an isolated Git worktree"]
-    direction LR
-    T1["Fast Maker<br/>builder"]
-    T2["Deep Refactor<br/>architect"]
-    T3["Reasoning and Audit<br/>economy"]
-    T4["Architecture and QA<br/>oracle"]
-    T5["Reader and Foreman<br/>reader"]
-  end
-
-  Staff -->|"branch + DONE receipt"| Eval["Evaluator and Safe Merge Gate<br/>evaluator.py + merge_branch.py"]
-  Eval -->|"MERGE_READY + receipt"| Repo[("Your repository")]
-  Staff -->|"ACK, PROG, DONE"| Wake[("Push/Wake Bridge")]
-  Wake -->|"wake on DONE, BLOCKED, ERR"| Orch
-  Orch -->|"executive summary"| Human
-  Hooks["Guardrail hooks"] -.->|"PreToolUse + Stop"| Orch
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/diagrams/workstation-dark.svg">
+  <img alt="How the workstation works: Human Builder, CTO/CPO Orchestrator, Advisor Gate, Shape Router, 5-tier staff in isolated worktrees, Push/Wake Bridge, Evaluator and Safe Merge, your repository" src="assets/diagrams/workstation-light.svg" width="100%">
+</picture>
 
 > [!TIP]
 > The Orchestrator writes Markdown: plans, cards and summaries. The staff writes code. That split
@@ -66,33 +47,10 @@ flowchart TB
 
 Here is one real request, start to finish.
 
-```mermaid
-sequenceDiagram
-  autonumber
-  actor User as Human Builder
-  participant Orch as Orchestrator
-  participant Router as Shape Router (S1-S10)
-  participant Gate as Advisor Gate
-  participant Maker as Isolated Worktree Maker
-  participant Eval as Automated Evaluator
-  participant Merge as Safe Merge
-
-  User->>Orch: /delegate build feature
-  Orch->>Router: route.py --shape S3
-  Router-->>Orch: tier, envelope, map, reviewer family
-  Orch->>Gate: plan + task card
-  Gate-->>Orch: GO with numbered findings
-  Orch->>Maker: spawn in its own worktree with the card
-  Maker-->>Orch: ACK, then PROG every beat (Wake Bridge)
-  Maker->>Maker: build, test, commit explicit paths
-  Maker-->>Orch: DONE proof:done-file.md
-  Orch->>Eval: evaluator.py --rerun
-  Eval->>Eval: receipt + scope + tests + review
-  Eval-->>Orch: MERGE_READY
-  Orch->>Merge: merge_branch.py --apply
-  Merge-->>Orch: merge receipt (base, tree, commit)
-  Orch->>User: executive summary with the receipt
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/diagrams/task-lifecycle-dark.svg">
+  <img alt="Life of a delegated task in 15 steps across plan, build, prove and ship phases" src="assets/diagrams/task-lifecycle-light.svg" width="100%">
+</picture>
 
 | Step | What you see |
 |:---|:---|
@@ -127,16 +85,10 @@ with a ladder of substitutes ready when a pool is busy. Costs are in **VU** (val
 to the Fast Maker at 1 VU), using the example values in
 [`workspace.config.example.json`](workspace.config.example.json).
 
-```mermaid
-flowchart LR
-  Make["S1-S6 Build work<br/>micro-fix, scoped change, feature,<br/>partitioned build, RCA, plan gate"] --> B["Fast Maker<br/>builder, 1 VU"]
-  S7["S7 Review / audit"] --> E["Reasoning and Audit<br/>economy, 1 VU"]
-  S8["S8 Read / summarise"] --> R["Reader and Foreman<br/>reader, 1 VU"]
-  S9["S9 Research / write"] --> O["Architecture and QA<br/>oracle, 40 VU"]
-  S10["S10 Visual artifact"] --> A["Deep Refactor<br/>architect, 2 VU"]
-  Gate["Advisor gate on plans (C3)"] --> O
-  B -.->|"diff reviewed by another family"| E
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/diagrams/shape-router-dark.svg">
+  <img alt="Task shapes S1-S10 mapped straight across to the five staff tiers with their VU cost" src="assets/diagrams/shape-router-light.svg" width="100%">
+</picture>
 
 | Tier | Staff role | Example cost | Best at |
 |:---|:---|---:|:---|
@@ -153,16 +105,10 @@ flowchart LR
 
 ## 4. The 2-minute co-worker install
 
-```mermaid
-flowchart LR
-  C["1. Clone<br/>git clone this repo"] --> D["2. Auto-Discover<br/>your repos and tools"]
-  D --> Q["3. 5-Question Tailoring<br/>models, topology, wake, guardrails, services"]
-  Q --> K["4. Compile and Smoke-Test<br/>render, wire hooks, verify"]
-  K --> Ready(["Your workstation is live"])
-
-  AI["AI path:<br/>Read BOOTSTRAP_FOR_AI.md and set up my workstation"] -.-> D
-  CLI["CLI path:<br/>python3 scripts/bootstrap_workspace.py --quickstart"] -.-> D
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/diagrams/install-dark.svg">
+  <img alt="Two-minute install: AI path or CLI path, then clone, auto-discover, tailor, compile and test, live" src="assets/diagrams/install-light.svg" width="100%">
+</picture>
 
 | Path | Start with | Best for |
 |:---|:---|:---|
@@ -225,13 +171,10 @@ use.
 
 The kit has four layers. Browse them in this order and the whole system will make sense.
 
-```mermaid
-flowchart TB
-  Root["Root entrypoints<br/>README, BOOTSTRAP_FOR_AI, config example"] --> L1["1. Operating doctrine<br/>doctrine/"]
-  L1 --> L2["2. Master specifications<br/>specs/"]
-  L2 --> L3["3. Reference control plane<br/>scripts/ + hooks/"]
-  L3 --> L4["4. Adapters and templates<br/>adapters/ + templates/"]
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/diagrams/repo-tour-dark.svg">
+  <img alt="Repository tour: root entrypoints, then doctrine, specs, scripts and hooks, adapters and templates" src="assets/diagrams/repo-tour-light.svg" width="100%">
+</picture>
 
 ### Root entrypoints
 

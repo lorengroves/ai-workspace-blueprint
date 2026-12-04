@@ -9,11 +9,17 @@ workstation it came from. Run every step from the kit root.
 
 ```mermaid
 flowchart LR
-  Copy["1. Copy the kit out<br/>fresh directory, no history"] --> Scan["2. Verify<br/>sanitized, routing, integrity"]
-  Scan --> Smoke["3. Clean-room quickstart<br/>into a temp target"]
+  Copy["1. Copy kit out<br/>fresh, no history"] --> Scan["2. Verify<br/>sanitized, routed, intact"]
+  Scan --> Smoke["3. Clean-room quickstart"]
   Smoke --> Review["4. Cross-family review"]
   Review --> Auth["5. Check GitHub auth"]
-  Auth --> Push["6. Create the repo and push<br/>owner approval"]
+  Auth --> Push["6. Create repo + push<br/>owner approval"]
+  class Scan,Smoke,Review,Auth gate
+  class Copy infra
+  class Push human
+  classDef gate fill:#b45309,stroke:#92400e,color:#ffffff
+  classDef infra fill:#475569,stroke:#334155,color:#ffffff
+  classDef human fill:#7c3aed,stroke:#5b21b6,color:#ffffff
 ```
 
 ## 1. Start from a fresh history

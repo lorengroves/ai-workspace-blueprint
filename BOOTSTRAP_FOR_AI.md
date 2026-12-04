@@ -13,14 +13,35 @@ says yes.
 
 ```mermaid
 flowchart LR
-  S1["Stage 1: Environment Discovery<br/>read-only scan"] --> S2["Stage 2: 5-Question Co-Worker Interview<br/>multiple choice"]
-  S2 --> S3["Stage 3: Template Compilation and Hook Wiring<br/>owner approves installs"]
-  S3 --> S4["Stage 4: End-to-End Smoke Test<br/>every verifier + a dry-run dispatch"]
-  S4 --> Live(["Workstation live"])
-  S1 -.-> O1[("discovery.md")]
-  S2 -.-> O2[("workspace.config.json")]
-  S3 -.-> O3[("compiled workspace")]
-  S4 -.-> O4[("bootstrap_report.md")]
+  subgraph G1["Stage 1"]
+    direction TB
+    S1["Discovery<br/>read-only scan"] -.-> O1[("discovery.md")]
+  end
+  subgraph G2["Stage 2"]
+    direction TB
+    S2["Interview<br/>five questions"] -.-> O2[("workspace.config.json")]
+  end
+  subgraph G3["Stage 3"]
+    direction TB
+    S3["Compile and wire<br/>owner approves"] -.-> O3[("compiled workspace")]
+  end
+  subgraph G4["Stage 4"]
+    direction TB
+    S4["Smoke test<br/>verifiers + dry run"] -.-> O4[("bootstrap_report.md")]
+  end
+  G1 --> G2 --> G3 --> G4 --> Live(["Workstation live"])
+  class S1,S3,S4 ctrl
+  class Live ok
+  class O1,O2,O3,O4 store
+  class S2 human
+  classDef ctrl fill:#4f46e5,stroke:#3730a3,color:#ffffff
+  classDef ok fill:#047857,stroke:#065f46,color:#ffffff
+  classDef store fill:#0e7490,stroke:#155e75,color:#ffffff
+  classDef human fill:#7c3aed,stroke:#5b21b6,color:#ffffff
+  style G1 fill:none,stroke:#94a3b8,stroke-dasharray:4 3,color:#7d8590
+  style G2 fill:none,stroke:#94a3b8,stroke-dasharray:4 3,color:#7d8590
+  style G3 fill:none,stroke:#94a3b8,stroke-dasharray:4 3,color:#7d8590
+  style G4 fill:none,stroke:#94a3b8,stroke-dasharray:4 3,color:#7d8590
 ```
 
 | Stage | You do | Owner does | Output |
@@ -49,11 +70,15 @@ This stage is read-only: you look, list and record. Write the results to `discov
 kit's root (it is gitignored by convention and stays local).
 
 ```mermaid
-flowchart TB
+flowchart LR
   A["1.1 OS and shell"] --> B["1.2 Installed CLIs"]
-  B --> C["1.3 Workspace root and projects"]
-  C --> D["1.4 Existing agent conventions"]
-  D --> E["1.5 discovery.md"]
+  B --> C["1.3 Workspace and projects"]
+  C --> D["1.4 Agent conventions"]
+  D --> E[("1.5 discovery.md")]
+  class A,B,C,D infra
+  class E store
+  classDef infra fill:#475569,stroke:#334155,color:#ffffff
+  classDef store fill:#0e7490,stroke:#155e75,color:#ffffff
 ```
 
 ### 1.1 Operating system and shell
@@ -149,8 +174,14 @@ flowchart LR
   Q2 --> Q3["Q3 Wake + worktrees"]
   Q3 --> Q4["Q4 Guardrails"]
   Q4 --> Q5["Q5 Services"]
-  Q5 --> V{"config_loader.py<br/>validates"}
-  V -->|"OK"| Approve["[APPROVAL] compile?"]
+  Q5 --> V{"Config valid?<br/>config_loader.py"}
+  V -->|"OK"| Approve["Owner approves compile"]
+  class Q1,Q2,Q3,Q4,Q5 ctrl
+  class V gate
+  class Approve human
+  classDef ctrl fill:#4f46e5,stroke:#3730a3,color:#ffffff
+  classDef gate fill:#b45309,stroke:#92400e,color:#ffffff
+  classDef human fill:#7c3aed,stroke:#5b21b6,color:#ffffff
 ```
 
 | Question | Config keys it fills |
@@ -256,12 +287,18 @@ Resolve every reported item, then ask: **[APPROVAL]** "Shall I compile the works
 ## Stage 3: Template compilation and hook wiring
 
 ```mermaid
-flowchart TB
-  Dry["3.1 Dry run<br/>OK bootstrap dry-run"] --> Comp["3.2 Compile to workspace_root"]
-  Comp --> Wire["3.3 Wire doctrine into each CLI"]
-  Wire --> Hooks["3.4 Install hooks [APPROVAL]"]
-  Hooks --> Daemons["3.5 Install daemons [APPROVAL]"]
-  Daemons --> Board["3.6 Create the active-agent board"]
+flowchart LR
+  Dry["3.1 Dry run"] --> Comp["3.2 Compile<br/>to workspace_root"]
+  Comp --> Wire["3.3 Wire doctrine<br/>into each CLI"]
+  Wire --> Hooks["3.4 Install hooks<br/>owner approval"]
+  Hooks --> Daemons["3.5 Install daemons<br/>owner approval"]
+  Daemons --> Board[("3.6 Active-agent board")]
+  class Comp,Wire ctrl
+  class Dry,Hooks,Daemons gate
+  class Board store
+  classDef ctrl fill:#4f46e5,stroke:#3730a3,color:#ffffff
+  classDef gate fill:#b45309,stroke:#92400e,color:#ffffff
+  classDef store fill:#0e7490,stroke:#155e75,color:#ffffff
 ```
 
 ### 3.1 Dry run first
@@ -333,9 +370,13 @@ The hooks form a pipeline around every tool call:
 
 ```mermaid
 flowchart LR
-  Prompt["UserPromptSubmit<br/>turn_budget.py resets the count"] --> Pre["PreToolUse<br/>enforce_delegation.py + enforce_git_safety.py + turn_budget.py"]
-  Pre --> Tool["Tool execution"]
+  Prompt["UserPromptSubmit<br/>turn_budget.py resets"] --> Pre["PreToolUse<br/>delegation, git, budget"]
+  Pre --> Tool["Tool runs"]
   Tool --> Stop["Stop<br/>enforce_links.py"]
+  class Tool ctrl
+  class Prompt,Pre,Stop infra
+  classDef ctrl fill:#4f46e5,stroke:#3730a3,color:#ffffff
+  classDef infra fill:#475569,stroke:#334155,color:#ffffff
 ```
 
 Show the owner the exact settings change, then apply it. For Claude Code, in
@@ -386,20 +427,20 @@ output into `<workspace_root>/bootstrap_report.md`.
 ```mermaid
 sequenceDiagram
   autonumber
-  participant You as Bootstrap agent
-  participant Router as route.py
-  participant WT as worktree_adapter.py
-  participant Wake as wake_adapter.py
-  participant Eval as evaluator.py
-  You->>Router: --shape S1
-  Router-->>You: routing record
-  You->>WT: --name bootstrap-smoke-0 --dry-run
-  WT-->>You: worktree plan
-  You->>Wake: post ACK
-  Wake-->>You: event id wke-...
-  You->>Eval: --card ... --done ... --rerun
-  Eval-->>You: MERGE_READY
-  You->>Wake: post DONE proof:done-file
+  participant B as Bootstrap
+  participant R as route.py
+  participant W as worktree_adapter
+  participant K as wake_adapter
+  participant E as evaluator.py
+  B->>R: --shape S1
+  R-->>B: routing record
+  B->>W: --name bootstrap-smoke-0 --dry-run
+  W-->>B: worktree plan
+  B->>K: post ACK
+  K-->>B: event id wke-...
+  B->>E: --card --done --rerun
+  E-->>B: MERGE_READY
+  B->>K: post DONE proof:done-file
 ```
 
 ### 4.1 Kit verifiers (run in the kit directory)

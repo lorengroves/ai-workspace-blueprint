@@ -29,27 +29,34 @@ once. The workstation turns that raw parallelism into dependable output:
 ## 2. Capability map
 
 ```mermaid
-flowchart TB
-  Root(["AI Workspace"]) --> Plan["Plan"]
+flowchart LR
+  Root(["AI Workspace"])
+  Root --> Plan["Plan"]
   Root --> Build["Build"]
   Root --> Prove["Prove"]
   Root --> Run["Run"]
-
   Plan --> P1["Task cards"]
   Plan --> P2["Shape router"]
   Plan --> P3["Advisor gate"]
-
   Build --> B1["Isolated worktrees"]
   Build --> B2["5-tier staff"]
   Build --> B3["Foreman watcher"]
-
   Prove --> V1["Receipt evaluator"]
   Prove --> V2["Cross-family review"]
   Prove --> V3["Rehearsal-first merge"]
-
   Run --> R1["Wake Bridge"]
   Run --> R2["Guardrail hooks"]
   Run --> R3["Reboot manifest"]
+  class Root human
+  class Plan,P1,P2,P3 ctrl
+  class Build,B1,B2,B3 infra
+  class Prove,V1,V2,V3 ok
+  class Run,R1,R2,R3 store
+  classDef ctrl fill:#4f46e5,stroke:#3730a3,color:#ffffff
+  classDef ok fill:#047857,stroke:#065f46,color:#ffffff
+  classDef infra fill:#475569,stroke:#334155,color:#ffffff
+  classDef store fill:#0e7490,stroke:#155e75,color:#ffffff
+  classDef human fill:#7c3aed,stroke:#5b21b6,color:#ffffff
 ```
 
 ## 3. Personas
@@ -68,13 +75,13 @@ flowchart TB
 
 ```mermaid
 journey
-  title A builder's day with the workstation
+  title A builder's day
   section Morning
-    Read the overnight executive summary: 5: Builder
-    Approve two plans with /delegate: 5: Builder
+    Read overnight summary: 5: Builder
+    Approve plans with /delegate: 5: Builder
   section Midday
     Answer one BLOCKED decision: 4: Builder
-    Glance at heartbeats on the Wake Bridge: 5: Builder
+    Glance at heartbeats: 5: Builder
   section Evening
     Review merge receipts: 5: Builder
     Queue the next wave: 5: Builder
@@ -86,15 +93,15 @@ journey
 journey
   title One task through the AI staff
   section Plan
-    Orchestrator writes the card: 5: Orchestrator
-    Advisor returns GO: 5: Advisor
+    Write the card: 5: Orchestrator
+    Return GO: 5: Advisor
   section Build
-    Maker ACKs in its worktree: 5: Maker
-    Maker posts PROG each beat: 5: Maker
-    Maker commits and writes DONE: 5: Maker
+    ACK in worktree: 5: Maker
+    PROG each beat: 5: Maker
+    Commit and write DONE: 5: Maker
   section Prove
-    Reviewer from another family reads the diff: 5: Reviewer
-    Evaluator reruns and returns MERGE_READY: 5: Evaluator
+    Cross-family diff review: 5: Reviewer
+    Rerun, return MERGE_READY: 5: Evaluator
 ```
 
 | Journey | Flow | Evidence |
@@ -146,15 +153,27 @@ journey
 
 ```mermaid
 flowchart LR
-  Owner["Owner: intent and decisions"] --> Card["Task card and routing"]
+  Owner["Owner<br/>intent, decisions"] --> Card["Task card<br/>and routing"]
   Card --> Worker["Isolated worker"]
-  Worker --> Result["Artifact and verify output"]
-  Result --> Review["Cross-family review"]
-  Review --> Receipt["Evaluator and merge receipt"]
-  Worker --> Status["Wake Bridge"]
-  Worker --> Metrics["Telemetry and headroom"]
-  Status --> Owner
-  Metrics --> Card
+  Worker --> Result[("Artifact<br/>verify output")]
+  Result --> Review["Cross-family<br/>review"]
+  Review --> Receipt["Evaluator<br/>merge receipt"]
+  Worker -.-> Status[("Wake Bridge<br/>status")]
+  Worker -.-> Metrics[("Telemetry<br/>headroom")]
+  Status -.->|"updates"| Owner
+  Metrics -.->|"informs"| Card
+  class Owner human
+  class Card ctrl
+  class Worker infra
+  class Result,Status,Metrics store
+  class Review gate
+  class Receipt ok
+  classDef ctrl fill:#4f46e5,stroke:#3730a3,color:#ffffff
+  classDef ok fill:#047857,stroke:#065f46,color:#ffffff
+  classDef gate fill:#b45309,stroke:#92400e,color:#ffffff
+  classDef infra fill:#475569,stroke:#334155,color:#ffffff
+  classDef store fill:#0e7490,stroke:#155e75,color:#ffffff
+  classDef human fill:#7c3aed,stroke:#5b21b6,color:#ffffff
 ```
 
 Details: [AI_WORKSPACE_MASTER_ENG.md](AI_WORKSPACE_MASTER_ENG.md) and [ARCHITECTURE.md](ARCHITECTURE.md).

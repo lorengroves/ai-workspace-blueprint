@@ -19,15 +19,29 @@ advisor gate, or a relaunch.
 ## The loop at a glance
 
 ```mermaid
-flowchart LR
-  Ask["Owner intent or /delegate"] --> Plan["Plan + card (C17)"]
-  Plan --> Gate["Advisor gate (C3)"]
-  Gate --> Dispatch["Dispatch into a worktree (C4, C5)"]
-  Dispatch --> Wait["Foreman waits (C8)"]
-  Wait --> Wake["Wake on DONE, BLOCKED, ERR"]
-  Wake --> Verify["Evaluator + review (C14)"]
-  Verify --> Report["Executive summary (C15)"]
-  Report --> Ask
+flowchart BT
+  subgraph Intake["Plan"]
+    direction LR
+    Ask["Owner intent<br/>or /delegate"] --> Plan["Plan + card<br/>C17"] --> Gate["Advisor gate<br/>C3"] --> Dispatch["Dispatch to worktree<br/>C4, C5"]
+  end
+  subgraph Run["Run"]
+    direction RL
+    Wait["Foreman waits<br/>C8"] --> Wake["Wake on<br/>DONE, BLOCKED, ERR"] --> Verify["Evaluator + review<br/>C14"] --> Report["Executive summary<br/>C15"]
+  end
+  Intake -->|"dispatched"| Run
+  Run -.->|"next intent"| Intake
+  class Plan,Dispatch,Wait ctrl
+  class Report ok
+  class Gate,Verify gate
+  class Wake infra
+  class Ask human
+  classDef ctrl fill:#4f46e5,stroke:#3730a3,color:#ffffff
+  classDef ok fill:#047857,stroke:#065f46,color:#ffffff
+  classDef gate fill:#b45309,stroke:#92400e,color:#ffffff
+  classDef infra fill:#475569,stroke:#334155,color:#ffffff
+  classDef human fill:#7c3aed,stroke:#5b21b6,color:#ffffff
+  style Intake fill:none,stroke:#94a3b8,stroke-dasharray:4 3,color:#7d8590
+  style Run fill:none,stroke:#94a3b8,stroke-dasharray:4 3,color:#7d8590
 ```
 
 | Group | Rules | Theme |

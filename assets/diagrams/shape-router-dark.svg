@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 520" width="880" height="520" role="img" aria-labelledby="t d"><title id="t">Shape router</title><desc id="d">Task shapes map straight across to staff tiers: S1-S6 build work to Fast Maker (1 VU), S7 review to Reasoning and Audit (1 VU), S8 reading to Reader and Foreman (1 VU), S9 research and the C3 advisor gate to Architecture and QA (40 VU), S10 visual artifacts to Deep Refactor (2 VU). Fast Maker diffs are reviewed by another model family.</desc><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1.5 L9 5 L1 8.5 z" fill="#6e7681"/></marker></defs><rect x="0.5" y="0.5" width="879" height="519" rx="12" fill="#0d1117" stroke="#30363d"/>
+<text x="32" y="38" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Inter, Helvetica, Arial, sans-serif" font-size="10" font-weight="700" fill="#8b949e" text-anchor="start" letter-spacing="0.8">TASK SHAPE</text>
+<text x="450" y="38" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Inter, Helvetica, Arial, sans-serif" font-size="10" font-weight="700" fill="#8b949e" text-anchor="start" letter-spacing="0.8">STAFF TIER  (COST IN VU)</text>
+<rect x="32" y="56" width="300" height="78" rx="10" fill="#242a38" stroke="#5e688f" stroke-width="1"/>
+<text x="48" y="72.0" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Inter, Helvetica, Arial, sans-serif" font-size="10" font-weight="700" fill="#a5b4fc" text-anchor="start" letter-spacing="0.8">S1-S6</text>
+<text x="48" y="91.0" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Inter, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="600" fill="#e6edf3" text-anchor="start">Build work</text>
+<text x="48" y="108.0" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Inter, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#9da7b3" text-anchor="start">micro-fix, scoped change, feature,</text>
+<text x="48" y="125.0" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Inter, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#9da7b3" text-anchor="start">partitioned build, RCA, plan gate</text>
+<rect x="32" y="150" width="300" height="56" rx="10" fill="#242a38" stroke="#5e688f" stroke-width="1"/>
+<text x="48" y="172.0" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Inter, Helvetica, Arial, sans-serif" font-size="10" font-weight="700" fill="#a5b4fc" text-anchor="start" letter-spacing="0.8">S7</text>
+<text x="48" y="191.0" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Inter, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="600" fill="#e6edf3" text-anchor="start">Review or audit</text>
+<rect x="32" y="222" width="300" height="56" rx="10" fill="#242a38" stroke="#5e688f" stroke-width="1"/>
+<text x="48" y="244.0" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Inter, Helvetica, Arial, sans-serif" font-size="10" font-weight="700" fill="#a5b4fc" text-anchor="start" letter-spacing="0.8">S8</text>
+<text x="48" y="263.0" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Inter, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="600" fill="#e6edf3" text-anchor="start">Read or summarise</text>
+<rect x="32" y="294" width="300" height="56" rx="10" fill="#242a38" stroke="#5e688f" stroke-width="1"/>
+<text x="48" y="316.0" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Inter, Helvetica, Arial, sans-serif" font-size="10" font-weight="700" fill="#a5b4fc" text-anchor="start" letter-spacing="0.8">S9</text>
+<text x="48" y="335.0" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Inter, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="600" fill="#e6edf3" text-anchor="start">Research or write</text>
+<rect x="32" y="366" width="300" height="56" rx="10" fill="#2d2b22" stroke="#886d23" stroke-width="1"/>
+<text x="48" y="388.0" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Inter, Helvetica, Arial, sans-serif" font-size="10" font-weight="700" fill="#fbbf24" text-anchor="start" letter-spacing="0.8">C3</text>
+<text x="48" y="407.0" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Inter, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="600" fill="#e6edf3" text-anchor="start">Advisor gate on plans</text>
+<rect x="32" y="438" width="300" height="56" rx="10" fill="#242a38" stroke="#5e688f" stroke-width="1"/>
+<text x="48" y="460.0" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Inter, Helvetica, Arial, sans-serif" font-size="10" font-weight="700" fill="#a5b4fc" text-anchor="start" letter-spacing="0.8">S10</text>
+<text x="48" y="479.0" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Inter, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="600" fill="#e6edf3" text-anchor="start">Visual artifact</text>
+<rect x="450" y="56" width="250" height="78" rx="10" fill="#232931" stroke="#555f6d" stroke-width="1"/>
+<text x="466" y="89.0" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Inter, Helvetica, Arial, sans-serif" font-size="10" font-weight="700" fill="#94a3b8" text-anchor="start" letter-spacing="0.8">BUILDER</text>
+<text x="466" y="108.0" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Inter, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="600" fill="#e6edf3" text-anchor="start">Fast Maker</text>
+<rect x="643.4331999999999" y="84.75" width="41.1336" height="20.5" rx="10.25" fill="#1b3835" stroke="#226552" stroke-width="1"/>
+<text x="664" y="98.78" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Inter, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#34d399" text-anchor="middle">1 VU</text>
+<rect x="450" y="150" width="250" height="56" rx="10" fill="#232931" stroke="#555f6d" stroke-width="1"/>
+<text x="466" y="172.0" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Inter, Helvetica, Arial, sans-serif" font-size="10" font-weight="700" fill="#94a3b8" text-anchor="start" letter-spacing="0.8">ECONOMY</text>
+<text x="466" y="191.0" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Inter, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="600" fill="#e6edf3" text-anchor="start">Reasoning + Audit</text>
+<rect x="643.4331999999999" y="167.75" width="41.1336" height="20.5" rx="10.25" fill="#1b3835" stroke="#226552" stroke-width="1"/>
+<text x="664" y="181.78" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Inter, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#34d399" text-anchor="middle">1 VU</text>
+<rect x="450" y="222" width="250" height="56" rx="10" fill="#232931" stroke="#555f6d" stroke-width="1"/>
+<text x="466" y="244.0" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Inter, Helvetica, Arial, sans-serif" font-size="10" font-weight="700" fill="#94a3b8" text-anchor="start" letter-spacing="0.8">READER</text>
+<text x="466" y="263.0" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Inter, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="600" fill="#e6edf3" text-anchor="start">Reader + Foreman</text>
+<rect x="643.4331999999999" y="239.75" width="41.1336" height="20.5" rx="10.25" fill="#1b3835" stroke="#226552" stroke-width="1"/>
+<text x="664" y="253.78" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Inter, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#34d399" text-anchor="middle">1 VU</text>
+<rect x="450" y="294" width="250" height="128" rx="10" fill="#232931" stroke="#555f6d" stroke-width="1"/>
+<text x="466" y="352.0" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Inter, Helvetica, Arial, sans-serif" font-size="10" font-weight="700" fill="#94a3b8" text-anchor="start" letter-spacing="0.8">ORACLE</text>
+<text x="466" y="371.0" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Inter, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="600" fill="#e6edf3" text-anchor="start">Architecture + QA</text>
+<rect x="638.4436" y="347.75" width="51.1128" height="20.5" rx="10.25" fill="#3b3522" stroke="#725d23" stroke-width="1"/>
+<text x="664" y="361.78" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Inter, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#fbbf24" text-anchor="middle">40 VU</text>
+<rect x="450" y="438" width="250" height="56" rx="10" fill="#232931" stroke="#555f6d" stroke-width="1"/>
+<text x="466" y="460.0" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Inter, Helvetica, Arial, sans-serif" font-size="10" font-weight="700" fill="#94a3b8" text-anchor="start" letter-spacing="0.8">ARCHITECT</text>
+<text x="466" y="479.0" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Inter, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="600" fill="#e6edf3" text-anchor="start">Deep Refactor</text>
+<rect x="641.8456" y="455.75" width="44.3088" height="20.5" rx="10.25" fill="#1b3835" stroke="#226552" stroke-width="1"/>
+<text x="664" y="469.78" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Inter, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#34d399" text-anchor="middle">2 VU</text>
+<path d="M332 95.0 L448 95.0" fill="none" stroke="#6e7681" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<path d="M332 178.0 L448 178.0" fill="none" stroke="#6e7681" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<path d="M332 250.0 L448 250.0" fill="none" stroke="#6e7681" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<path d="M332 322.0 L448 322.0" fill="none" stroke="#6e7681" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<path d="M332 394.0 L448 394.0" fill="none" stroke="#6e7681" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<path d="M332 466.0 L448 466.0" fill="none" stroke="#6e7681" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<path d="M700 95 C770 95, 770 178, 702 178" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 4" marker-end="url(#arr)"/>
+<text x="766" y="132" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Inter, Helvetica, Arial, sans-serif" font-size="11" font-weight="500" fill="#9da7b3" text-anchor="start">diff reviewed by</text>
+<text x="766" y="147" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Inter, Helvetica, Arial, sans-serif" font-size="11" font-weight="500" fill="#9da7b3" text-anchor="start">another family</text>
+</svg>

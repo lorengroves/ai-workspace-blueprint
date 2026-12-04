@@ -12,10 +12,18 @@ recoverable. Guardrail mode: see `guardrails.git_safety` in `workspace.config.js
 
 ```mermaid
 flowchart LR
-  Intent["Risky git intent"] --> Snap["git_safe.py snapshot<br/>refs/rescue/ts-label"]
-  Snap --> Verb["Safe verb runs"]
-  Verb --> Receipt["JSON receipt"]
-  Receipt --> Check["git show --stat HEAD"]
+  Intent["Risky git intent"] --> Snap["Snapshot<br/>refs/rescue/ts-label"]
+  Snap --> Verb["Safe verb runs<br/>git_safe.py"]
+  Verb --> Receipt[("JSON receipt")]
+  Receipt --> Check{"git show --stat HEAD"}
+  class Intent ctrl
+  class Check gate
+  class Verb infra
+  class Snap,Receipt store
+  classDef ctrl fill:#4f46e5,stroke:#3730a3,color:#ffffff
+  classDef gate fill:#b45309,stroke:#92400e,color:#ffffff
+  classDef infra fill:#475569,stroke:#334155,color:#ffffff
+  classDef store fill:#0e7490,stroke:#155e75,color:#ffffff
 ```
 
 ## The safe verbs

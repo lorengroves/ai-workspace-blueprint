@@ -13,10 +13,16 @@ because wide raw tables read poorly in a chat pane.
 ```mermaid
 flowchart LR
   Msg["Something to say"] --> Q{"What kind?"}
-  Q -->|"conversation"| Prose["Plain prose, zero chrome (V2)"]
-  Q -->|"1-2 status facts"| Line["One upscale line or ### block (V3)"]
-  Q -->|"3+ status rows"| Card["One canonical card (render_card.py)"]
-  Q -->|"a repeat of an earlier answer"| Delta["One-line delta (D1)"]
+  Q -->|"conversation"| Prose["Plain prose<br/>V2"]
+  Q -->|"1-2 facts"| Line["One line or ### block<br/>V3"]
+  Q -->|"3+ rows"| Card["Canonical card<br/>render_card.py"]
+  Q -->|"repeat"| Delta["One-line delta<br/>D1"]
+  class Msg ctrl
+  class Prose,Line,Card,Delta ok
+  class Q gate
+  classDef ctrl fill:#4f46e5,stroke:#3730a3,color:#ffffff
+  classDef ok fill:#047857,stroke:#065f46,color:#ffffff
+  classDef gate fill:#b45309,stroke:#92400e,color:#ffffff
 ```
 
 ## Duplicate-message prevention (D1-D3)

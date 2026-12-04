@@ -15,26 +15,36 @@ liveness, and how its work is gated on the way to a merge. Companion to
 ```mermaid
 stateDiagram-v2
   state "PHASE:VERIFICATION" as VERIFY
-  [*] --> CARDED: card written and committed
-  CARDED --> ADMITTED: routing record + lease
-  ADMITTED --> SPAWNED: worktree adapter create + launch
+  [*] --> CARDED: card committed
+  CARDED --> ADMITTED: routing + lease
+  ADMITTED --> SPAWNED: create + launch
   SPAWNED --> RUNNING: ACK
-  RUNNING --> RUNNING: PROG within beat
-  RUNNING --> VERIFY: build complete, verify command running
-  VERIFY --> RUNNING: verify fails, next build cycle
-  VERIFY --> DONE: DONE with proof
-  RUNNING --> BLOCKED: dependency, decision or handoff
-  BLOCKED --> RUNNING: cleared, or successor ACK
-  RUNNING --> STALLED: quiet beyond max(180, 2 x beat)
-  STALLED --> SPAWNED: respawn in the same worktree
-  RUNNING --> ERR: ERR with log
-  DONE --> EVALUATED: evaluator.py --rerun
-  EVALUATED --> MERGED: MERGE_READY + merge receipt
-  EVALUATED --> QUARANTINED: a gate fails
-  MERGED --> TORN_DOWN: worktree removed after clean status
+  RUNNING --> RUNNING: PROG in beat
+  RUNNING --> VERIFY: build complete
+  VERIFY --> RUNNING: verify fails
+  VERIFY --> DONE: DONE + proof
+  RUNNING --> BLOCKED: needs input
+  BLOCKED --> RUNNING: cleared or successor
+  RUNNING --> STALLED: missed deadline
+  STALLED --> SPAWNED: respawn
+  RUNNING --> ERR: ERR + log
+  DONE --> EVALUATED: evaluator rerun
+  EVALUATED --> MERGED: merge receipt
+  EVALUATED --> QUARANTINED: gate fails
+  MERGED --> TORN_DOWN: clean teardown
   QUARANTINED --> [*]
   ERR --> [*]
   TORN_DOWN --> [*]
+  classDef ctrl fill:#4f46e5,stroke:#3730a3,color:#ffffff
+  classDef ok fill:#047857,stroke:#065f46,color:#ffffff
+  classDef gate fill:#b45309,stroke:#92400e,color:#ffffff
+  classDef infra fill:#475569,stroke:#334155,color:#ffffff
+  classDef fail fill:#b91c1c,stroke:#991b1b,color:#ffffff
+  class CARDED, ADMITTED ctrl
+  class SPAWNED, RUNNING infra
+  class VERIFY, EVALUATED, BLOCKED gate
+  class DONE, MERGED, TORN_DOWN ok
+  class STALLED, ERR, QUARANTINED fail
 ```
 
 | State | Entered when | Owner | Leaves when |
@@ -78,12 +88,13 @@ sequenceDiagram
   participant W as Worker
   participant B as Wake bus
   participant S as Supervisor
-  D->>L: O_CREAT | O_EXCL lease (task, attempt, tier, expires_at)
+  D->>L: O_EXCL create lease
+  Note over L: task, attempt, tier, expires_at
   D->>W: launch
   W->>B: ACK tier:builder
   loop every beat
     W->>B: PROG
-    S->>B: newest line per task id
+    S->>B: read newest line per task
     S->>S: deadline = last + max(180, 2 x beat)
   end
   W->>B: PROG kind:long_op,expect_s:600
@@ -137,10 +148,22 @@ that fail admission. The relaunch keeps the task id, increments `attempt`, and r
 
 ```mermaid
 flowchart LR
-  In["DONE claim"] --> G1{"card"} --> G2{"DONE file"} --> G3{"quote"} --> G4{"commits"}
-  G4 --> G5{"ownership"} --> G6{"review"} --> G7{"rerun"}
-  G7 -->|"all pass"| MR(["MERGE_READY"])
-  G1 & G2 & G3 & G4 & G5 & G6 & G7 -.->|"a gate fails"| Q(["QUARANTINED"])
+  In["DONE claim"] --> Gates
+  subgraph Gates["Seven evaluator gates"]
+    direction LR
+    G1["card"] --> G2["DONE file"] --> G3["quote"] --> G4["commits"] --> G5["ownership"] --> G6["review"] --> G7["rerun"]
+  end
+  Gates -->|"all pass"| MR(["MERGE_READY"])
+  Gates -.->|"any fails"| Q(["QUARANTINED"])
+  style Gates fill:none,stroke:#94a3b8,stroke-dasharray:4 3,color:#7d8590
+  classDef ok fill:#047857,stroke:#065f46,color:#ffffff
+  classDef gate fill:#b45309,stroke:#92400e,color:#ffffff
+  classDef infra fill:#475569,stroke:#334155,color:#ffffff
+  classDef fail fill:#b91c1c,stroke:#991b1b,color:#ffffff
+  class In infra
+  class G1,G2,G3,G4,G5,G6,G7 gate
+  class MR ok
+  class Q fail
 ```
 
 | Gate | Passes when |

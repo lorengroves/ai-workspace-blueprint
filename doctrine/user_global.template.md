@@ -41,12 +41,20 @@ These apply to every agent, orchestrator and worker alike.
 
 ```mermaid
 flowchart LR
-  A["Root listing + AGENTS.md, CLAUDE.md, README"] --> B["Manifest + entrypoints"]
-  B --> C["git status, log, branch"]
-  C --> D[".agents-active.md + .swarm/"]
+  A["Root listing<br/>AGENTS, CLAUDE, README"] --> B["Manifest<br/>+ entrypoints"]
+  B --> C["git status<br/>log, branch"]
+  C --> D["Agent board<br/>.agents-active.md, .swarm/"]
   D --> E["Connected tools"]
   E --> F["What the owner sees"]
   F --> Act(["Act"])
+  class Act ok
+  class E infra
+  class A,B,C,D store
+  class F human
+  classDef ok fill:#047857,stroke:#065f46,color:#ffffff
+  classDef infra fill:#475569,stroke:#334155,color:#ffffff
+  classDef store fill:#0e7490,stroke:#155e75,color:#ffffff
+  classDef human fill:#7c3aed,stroke:#5b21b6,color:#ffffff
 ```
 
 Before code, installs, plans or architecture advice, gather:

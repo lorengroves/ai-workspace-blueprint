@@ -14,12 +14,20 @@ agents run at once on one machine. Five planes share the work:
 
 ```mermaid
 flowchart LR
-  D["Decision plane<br/>classify, card, route, dispatch"] --> X["Execution plane<br/>build and test in isolation"]
+  O["Observation plane<br/>tokens, headroom"] --> D["Decision plane<br/>classify, route, dispatch"]
+  D --> X["Execution plane<br/>isolated builds"]
   X --> S["Status plane<br/>Pidgin heartbeats"]
-  X --> E["Evidence plane<br/>evaluator and merge receipts"]
-  O["Observation plane<br/>tokens, headroom, frames"] --> D
-  S --> D
-  E --> D
+  X --> E["Evidence plane<br/>evaluator receipts"]
+  S -->|"wakes"| D
+  E -->|"verdicts"| D
+  classDef ctrl fill:#4f46e5,stroke:#3730a3,color:#ffffff
+  classDef ok fill:#047857,stroke:#065f46,color:#ffffff
+  classDef infra fill:#475569,stroke:#334155,color:#ffffff
+  classDef store fill:#0e7490,stroke:#155e75,color:#ffffff
+  class O,S store
+  class D ctrl
+  class X infra
+  class E ok
 ```
 
 | Plane | Responsibility | Reference implementation |
@@ -37,24 +45,38 @@ The kit itself is organised in four layers. Bootstrap compiles them into a live 
 ```mermaid
 flowchart TB
   subgraph L1["Layer 1: Operating doctrine"]
+    direction LR
     C["C1-C19 directive"]
     G["G1-G10 global rules"]
-    DM["delegation mechanics, git safety, links"]
-    CF["communication formatting v2, optional Intent Frame"]
+    DM["Delegation, git, links"]
+    CF["Comms format v2"]
   end
   subgraph L2["Layer 2: Master specifications"]
-    SP["PRD, ENG, architecture, runtime, routing, card, Pidgin, handoff"]
+    direction LR
+    SP["Eight master specs<br/>PRD, ENG, runtime, Pidgin"]
   end
   subgraph L3["Layer 3: Reference control plane"]
-    SC["delegate.py, route.py, evaluator.py, merge_branch.py, git_safe.py, render_card.py"]
-    HK["hooks: delegation, git safety, turn budget, links"]
+    direction LR
+    SC["Control scripts<br/>delegate, route, evaluator, merge"]
+    HK["Guard hooks<br/>delegation, git, budget, links"]
   end
   subgraph L4["Layer 4: Adapters and templates"]
-    AD["worktree, wake, daemon adapters"]
-    TP["AGENTS, CLAUDE, reboot manifest, services"]
+    direction LR
+    AD["Adapters<br/>worktree, wake, daemon"]
+    TP["Templates<br/>AGENTS, CLAUDE, manifest"]
   end
   L1 --> L2 --> L3 --> L4
-  L4 -->|"bootstrap_workspace.py"| Live[("Live workspace<br/>rules/, _docs/, scripts/, hooks/")]
+  L4 -->|"bootstrap"| Live[("Live workspace<br/>rules, docs, scripts, hooks")]
+  style L1 fill:none,stroke:#94a3b8,stroke-dasharray:4 3,color:#7d8590
+  style L2 fill:none,stroke:#94a3b8,stroke-dasharray:4 3,color:#7d8590
+  style L3 fill:none,stroke:#94a3b8,stroke-dasharray:4 3,color:#7d8590
+  style L4 fill:none,stroke:#94a3b8,stroke-dasharray:4 3,color:#7d8590
+  classDef ctrl fill:#4f46e5,stroke:#3730a3,color:#ffffff
+  classDef infra fill:#475569,stroke:#334155,color:#ffffff
+  classDef store fill:#0e7490,stroke:#155e75,color:#ffffff
+  class C,G,DM,CF ctrl
+  class SP,TP,Live store
+  class SC,HK,AD infra
 ```
 
 | Layer | Directory | Compiles to |
@@ -68,35 +90,52 @@ flowchart TB
 
 ```mermaid
 flowchart LR
-  Owner(["Owner"]) -->|"intent, approvals"| Orch["Orchestrator"]
-  Orch -->|"task card"| Router["route.py"]
-  Router -->|"routing record"| Orch
+  Owner(["Owner"]) -->|"intent"| Orch["Orchestrator"]
+  Tel[("Telemetry")] --> Meter[("Headroom snapshot")]
+  Meter --> Router["route.py"]
+  Orch <-->|"card, record"| Router
   Orch -->|"spawn"| WT["Worktree adapter"]
-  WT --> W1["Worker 0"]
-  WT --> W2["Worker 1"]
-  W1 -->|"Pidgin"| Wake[("Wake Bridge bus")]
-  W2 -->|"Pidgin"| Wake
-  Wake --> Sup["Supervisor and Foreman"]
-  Sup -->|"DONE, BLOCKED, ERR"| Orch
-  W1 -->|"branch + DONE file"| Eval["evaluator.py"]
+  WT --> Workers
+  subgraph Workers["Workers"]
+    direction TB
+    W1["Worker 0"]
+    W2["Worker 1"]
+  end
+  Workers -->|"Pidgin"| Wake[("Wake bus")]
+  Wake --> Sup["Supervisor<br/>and Foreman"]
+  Sup -.->|"DONE, BLOCKED, ERR"| Orch
+  Workers -->|"DONE file"| Eval{"evaluator.py"}
   Eval -->|"MERGE_READY"| Merge["merge_branch.py"]
   Merge --> Repo[("Workspace repo")]
-  Meter[("Headroom snapshot")] --> Router
-  Tel[("Telemetry")] --> Meter
+  style Workers fill:none,stroke:#94a3b8,stroke-dasharray:4 3,color:#7d8590
+  classDef ctrl fill:#4f46e5,stroke:#3730a3,color:#ffffff
+  classDef ok fill:#047857,stroke:#065f46,color:#ffffff
+  classDef gate fill:#b45309,stroke:#92400e,color:#ffffff
+  classDef infra fill:#475569,stroke:#334155,color:#ffffff
+  classDef store fill:#0e7490,stroke:#155e75,color:#ffffff
+  classDef human fill:#7c3aed,stroke:#5b21b6,color:#ffffff
+  class Owner human
+  class Orch,Router ctrl
+  class Tel,Meter,Wake,Repo store
+  class WT,W1,W2,Sup infra
+  class Eval gate
+  class Merge ok
 ```
 
 ## 4. Multi-agent topology
 
 ```mermaid
 flowchart TB
-  subgraph Decision
-    O["Orchestrator: Markdown author"]
-    A["Advisor seat: oracle or economy"]
+  subgraph Decision["Decision"]
+    direction LR
+    O["Orchestrator<br/>Markdown author"]
+    A["Advisor seat<br/>oracle or economy"]
   end
-  subgraph Execution
-    F["Foreman: reader tier"]
-    M1["Maker: builder or architect"]
-    R1["Reviewer: other family"]
+  subgraph Execution["Execution"]
+    direction LR
+    F["Foreman<br/>reader tier"]
+    M1["Maker<br/>builder or architect"]
+    R1["Reviewer<br/>other family"]
   end
   O -->|"C3 gate"| A
   A -->|"GO verdict"| O
@@ -105,6 +144,14 @@ flowchart TB
   M1 -->|"diff"| R1
   R1 -->|"PASS or KICKBACK"| F
   F -->|"digest"| O
+  style Decision fill:none,stroke:#94a3b8,stroke-dasharray:4 3,color:#7d8590
+  style Execution fill:none,stroke:#94a3b8,stroke-dasharray:4 3,color:#7d8590
+  classDef ctrl fill:#4f46e5,stroke:#3730a3,color:#ffffff
+  classDef gate fill:#b45309,stroke:#92400e,color:#ffffff
+  classDef infra fill:#475569,stroke:#334155,color:#ffffff
+  class O,F ctrl
+  class A,R1 gate
+  class M1 infra
 ```
 
 The topology follows four rules:
@@ -125,22 +172,22 @@ worktree is torn down only after its branch holds every change and the merge rec
 sequenceDiagram
   autonumber
   participant Orch as Orchestrator
-  participant WT as worktree_adapter.py
-  participant Work as Worker (own worktree)
-  participant Eval as evaluator.py
-  participant Merge as merge_branch.py
+  participant WT as Worktree adapter
+  participant W as Worker
+  participant Eval as Evaluator
+  participant Merge as Merger
   participant Sup as Supervisor
   Orch->>WT: create(task-id)
-  WT-->>Orch: path, branch, terminal handle
-  Orch->>WT: launch(card + Wake instruction)
-  WT->>Work: start with WORKSPACE_ROLE=worker
-  Work->>Work: build, verify, commit explicit paths
-  Work-->>Orch: DONE proof:done-file
-  Orch->>Eval: --rerun on the branch
+  WT-->>Orch: path, branch, terminal
+  Orch->>WT: launch(card, Wake)
+  WT->>W: start, WORKSPACE_ROLE=worker
+  W->>W: build, verify, commit paths
+  W-->>Orch: DONE proof:done-file
+  Orch->>Eval: evaluator.py --rerun
   Eval-->>Orch: MERGE_READY
-  Orch->>Merge: --allow-paths Own --apply
+  Orch->>Merge: merge_branch.py --apply
   Merge-->>Orch: receipt
-  Sup->>Work: git status --short is clean, receipt present
+  Sup->>W: check clean status, receipt
   Sup->>WT: remove worktree
 ```
 
@@ -157,14 +204,24 @@ the decision to `.swarm/hooks.jsonl`) or `enforce` (block).
 
 ```mermaid
 flowchart LR
-  P["UserPromptSubmit<br/>turn_budget.py<br/>resets the call count"] --> Pre{"PreToolUse<br/>enforce_delegation.py<br/>enforce_git_safety.py<br/>turn_budget.py"}
-  Pre -->|"allow"| T["Tool execution"]
-  Pre -->|"deny (enforce)"| Park["Agent parks: dispatch or reply"]
-  Pre -.->|"shadow decision"| Log[("hooks.jsonl")]
+  P["UserPromptSubmit<br/>reset turn budget"] --> Pre{"PreToolUse<br/>guard hooks"}
+  Pre -->|"allow"| T["Tool runs"]
+  Pre -->|"deny"| Park["Agent parks"]
+  Pre -.->|"shadow"| Log[("hooks.jsonl")]
   T --> Stop{"Stop<br/>enforce_links.py"}
-  Stop -->|"every link resolves"| Done(["Turn ends"])
-  Stop -->|"fix links"| Fix["Agent repairs the footer"]
+  Stop -->|"links resolve"| Done(["Turn ends"])
+  Stop -->|"broken link"| Fix["Repair footer"]
   Fix --> Stop
+  classDef ok fill:#047857,stroke:#065f46,color:#ffffff
+  classDef gate fill:#b45309,stroke:#92400e,color:#ffffff
+  classDef infra fill:#475569,stroke:#334155,color:#ffffff
+  classDef store fill:#0e7490,stroke:#155e75,color:#ffffff
+  classDef fail fill:#b91c1c,stroke:#991b1b,color:#ffffff
+  class P,T infra
+  class Pre,Stop gate
+  class Park,Fix fail
+  class Log store
+  class Done ok
 ```
 
 | Guardrail | Mechanism | Modes |
@@ -185,13 +242,19 @@ flowchart LR
 Every host-specific choice is an adapter slot selected in `workspace.config.json`.
 
 ```mermaid
-flowchart TB
-  Config[("workspace.config.json")] --> Models["models.tiers<br/>any provider and CLI"]
+flowchart LR
+  Config[("workspace.config.json")] --> Models["models.tiers<br/>any provider, CLI"]
   Config --> Wt["adapters.worktree<br/>orca, git_tmux, subprocess"]
-  Config --> Wk["adapters.wake<br/>jsonl, unix_socket, webhook, telegram, matrix, os_notify"]
-  Config --> Tl["adapters.telemetry<br/>none or a headroom snapshot"]
-  Config --> Dm["adapters.daemon<br/>launchd, systemd, supervisord, docker_compose"]
-  Config --> Vs["adapters.visual<br/>none, screenshot, named recorder"]
+  Config --> Wk["adapters.wake<br/>jsonl, socket, webhook, chat"]
+  Config --> Tl["adapters.telemetry<br/>none or headroom"]
+  Config --> Dm["adapters.daemon<br/>launchd, systemd, compose"]
+  Config --> Vs["adapters.visual<br/>none, screenshot, recorder"]
+  classDef ctrl fill:#4f46e5,stroke:#3730a3,color:#ffffff
+  classDef infra fill:#475569,stroke:#334155,color:#ffffff
+  classDef store fill:#0e7490,stroke:#155e75,color:#ffffff
+  class Config store
+  class Models ctrl
+  class Wt,Wk,Tl,Dm,Vs infra
 ```
 
 | Component | Kind | Inputs | Outputs |
@@ -226,25 +289,26 @@ supervisord services so their private log destinations are ready.
 
 ```mermaid
 sequenceDiagram
+  autonumber
   participant Owner
   participant Orch as Orchestrator
   participant Router
-  participant Worker
+  participant W as Worker
   participant Bus as Wake bus
   participant Eval as Evaluator
   Owner->>Orch: /delegate intent
   Orch->>Router: route.py --shape S3
-  Router-->>Orch: tier, envelope, map, reviewer
-  Orch->>Worker: spawn with card
-  Worker->>Bus: ACK
+  Router-->>Orch: tier, envelope, reviewer
+  Orch->>W: spawn with card
+  W->>Bus: ACK
   loop every beat
-    Worker->>Bus: PROG
+    W->>Bus: PROG
   end
-  Worker->>Bus: DONE proof:done-file
+  W->>Bus: DONE proof:done-file
   Bus-->>Orch: wake on DONE
   Orch->>Eval: evaluator.py --rerun
   Eval-->>Orch: MERGE_READY
-  Orch->>Owner: verdict with receipt
+  Orch->>Owner: verdict + receipt
 ```
 
 ## 9. The one-call hot path
@@ -258,18 +322,18 @@ sequenceDiagram
   participant Orch as Orchestrator
   participant Del as delegate.py
   participant Route as route.py
-  participant State as .swarm/tasks_state.json
+  participant State as tasks_state.json
   participant WT as Worktree adapter
-  Orch->>Del: submit --goal --diff --files --verify
-  Del->>Del: validate request (paths, single command)
-  Del->>Route: shape + headroom snapshot
-  Route-->>Del: routing record (tier, envelope, map)
-  Del->>State: lock, refuse duplicate / lease_conflict / capacity
-  Del->>Del: write quick card to .swarm/cards/
-  Del->>WT: create worktree, launch the tier CLI with the card
+  Orch->>Del: submit goal, diff, files, verify
+  Del->>Del: validate paths, one command
+  Del->>Route: shape + headroom
+  Route-->>Del: tier, envelope, map
+  Del->>State: lock, refuse dup, lease, capacity
+  Del->>Del: write card to .swarm/cards/
+  Del->>WT: create worktree, launch tier CLI
   WT-->>Del: path, branch, terminal
   Del->>State: row RUNNING
-  Del-->>Orch: SWARM_DISPATCHED id=... + JSON receipt
+  Del-->>Orch: SWARM_DISPATCHED + receipt
 ```
 
 | Sentinel | Orchestrator move |

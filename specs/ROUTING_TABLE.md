@@ -14,22 +14,32 @@ keeps this file and the JSON in lockstep.
 ## Routing at a glance
 
 ```mermaid
-flowchart TD
-  Card["Task card with shape"] --> Ladder["Load the shape's tier ladder<br/>from routing_matrix.json"]
-  Ladder --> Weekly{"Provider weekly pool at 90 percent or more?"}
-  Weekly -->|"yes"| Move["Move makers to another provider family"]
-  Weekly -->|"below 90 percent"| Admit
-  Move --> Admit["Admission per tier<br/>fresh meter, reading, trust floor, runway"]
-  Admit --> Primary{"Primary tier admitted and clear?"}
-  Primary -->|"yes"| Select["Select the primary tier<br/>reason: shape_default"]
-  Primary -->|"busy"| Rank["Rank admitted tiers<br/>scarcity, then cost_vu, then ladder order"]
+flowchart TB
+  Card[("Task card<br/>shape")] --> Ladder["Load tier ladder<br/>routing_matrix.json"]
+  Ladder --> Weekly{"Weekly pool<br/>at 90% or more?"}
+  Weekly -->|"yes"| Move["Switch maker family"]
+  Weekly -->|"no"| Admit
+  Move --> Admit["Admit each tier<br/>meter, trust, runway"]
+  Admit --> Primary{"Primary tier clear?"}
+  Primary -->|"yes"| Select["Use primary tier<br/>shape_default"]
+  Primary -->|"busy"| Rank["Rank admitted tiers<br/>scarcity, cost, order"]
   Rank --> Any{"Any tier admitted?"}
-  Any -->|"yes"| Select2["Select the best-ranked tier<br/>reason code recorded"]
-  Any -->|"all busy: shrink once"| Shrink["Shrink one envelope notch and one map step"]
+  Any -->|"yes"| Select2["Use best-ranked tier<br/>reason code"]
+  Any -->|"none: shrink once"| Shrink["Shrink one notch<br/>envelope and map"]
   Shrink --> Admit
-  Select --> Reviewer["Pick the reviewer<br/>first admitted tier of another family"]
+  Select --> Reviewer["Pick reviewer<br/>other family"]
   Select2 --> Reviewer
-  Reviewer --> Record[("Routing record on the card")]
+  Reviewer --> Record[("Routing record<br/>on the card")]
+  class Card,Record store
+  class Ladder,Move,Rank,Reviewer ctrl
+  class Weekly,Admit,Primary,Any gate
+  class Select,Select2 ok
+  class Shrink fail
+  classDef ctrl fill:#4f46e5,stroke:#3730a3,color:#ffffff
+  classDef ok fill:#047857,stroke:#065f46,color:#ffffff
+  classDef gate fill:#b45309,stroke:#92400e,color:#ffffff
+  classDef store fill:#0e7490,stroke:#155e75,color:#ffffff
+  classDef fail fill:#b91c1c,stroke:#991b1b,color:#ffffff
 ```
 
 Tier ids are **roles**. `workspace.config.json` maps each role to a concrete provider, family and
@@ -158,10 +168,16 @@ cites a frame id, and economy-made work is reviewed by `architect` or `oracle`.
 
 ```mermaid
 flowchart LR
-  Maker["Maker family A"] -->|"diff + verify output"| Rev["Reviewer family B"]
-  Rev -->|"PASS"| Fore["Foreman holds evidence"]
-  Rev -->|"KICKBACK with findings"| Maker
-  Fore -->|"DONE with proof"| Eval["evaluator.py"]
+  Maker["Maker<br/>family A"] -->|"diff + verify"| Rev["Reviewer<br/>family B"]
+  Rev -->|"KICKBACK"| Maker
+  Rev -->|"PASS"| Fore["Foreman<br/>holds evidence"]
+  Fore -->|"DONE + proof"| Eval["Evaluator<br/>evaluator.py"]
+  class Maker infra
+  class Rev,Eval gate
+  class Fore ctrl
+  classDef ctrl fill:#4f46e5,stroke:#3730a3,color:#ffffff
+  classDef gate fill:#b45309,stroke:#92400e,color:#ffffff
+  classDef infra fill:#475569,stroke:#334155,color:#ffffff
 ```
 
 ## 3. Envelope presets
@@ -208,10 +224,18 @@ you actually read.
 ```mermaid
 flowchart LR
   subgraph M3["M3 Gated"]
+    direction LR
     G["gate"] --> B1["build"] --> V1["verify"]
     V1 -->|"next cycle"| B1
     V1 --> R1["review"] --> D1(["done"])
   end
+  class G,R1 gate
+  class B1,V1 infra
+  class D1 ok
+  classDef ok fill:#047857,stroke:#065f46,color:#ffffff
+  classDef gate fill:#b45309,stroke:#92400e,color:#ffffff
+  classDef infra fill:#475569,stroke:#334155,color:#ffffff
+  style M3 fill:none,stroke:#94a3b8,stroke-dasharray:4 3,color:#7d8590
 ```
 
 | Map | Grammar | Cap | Evidence required at `done` |

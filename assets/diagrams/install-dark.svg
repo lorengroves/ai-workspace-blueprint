@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 300" width="880" height="300" role="img" aria-labelledby="t d"><title id="t">Two-minute install</title><desc id="d">Start from the AI path (ask your agent to read BOOTSTRAP_FOR_AI.md) or the CLI path (bootstrap_workspace.py --quickstart). Steps: clone, auto-discover, tailor with five questions, compile and smoke-test, then the workstation is live.</desc><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1.5 L9 5 L1 8.5 z" fill="#6e7681"/></marker></defs><rect x="0.5" y="0.5" width="879" height="299" rx="12" fill="#0d1117" stroke="#30363d"/>
+<text x="32" y="36" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Inter, Helvetica, Arial, sans-serif" font-size="10" font-weight="700" fill="#8b949e" text-anchor="start" letter-spacing="0.8">TWO WAYS TO START</text>
+<rect x="32" y="50" width="400" height="76" rx="10" fill="#272a38" stroke="#6d6890" stroke-width="1"/>
+<text x="48" y="73.5" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Inter, Helvetica, Arial, sans-serif" font-size="10" font-weight="700" fill="#c4b5fd" text-anchor="start" letter-spacing="0.8">AI PATH</text>
+<text x="48" y="92.5" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Inter, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="600" fill="#e6edf3" text-anchor="start">Ask your coding agent</text>
+<text x="48" y="109.5" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Inter, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#9da7b3" text-anchor="start">"Read BOOTSTRAP_FOR_AI.md and set up my workstation"</text>
+<rect x="448" y="50" width="400" height="76" rx="10" fill="#232931" stroke="#555f6d" stroke-width="1"/>
+<text x="464" y="73.5" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Inter, Helvetica, Arial, sans-serif" font-size="10" font-weight="700" fill="#94a3b8" text-anchor="start" letter-spacing="0.8">CLI PATH</text>
+<text x="464" y="92.5" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Inter, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="600" fill="#e6edf3" text-anchor="start">Run one command</text>
+<text x="464" y="109.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="400" fill="#9da7b3" text-anchor="start">python3 scripts/bootstrap_workspace.py --quickstart</text>
+<rect x="32" y="190" width="148" height="78" rx="10" fill="#242a38" stroke="#5e688f" stroke-width="1"/>
+<text x="45" y="214.5" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Inter, Helvetica, Arial, sans-serif" font-size="10" font-weight="700" fill="#a5b4fc" text-anchor="start" letter-spacing="0.8">STEP 1</text>
+<text x="45" y="233.5" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Inter, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="600" fill="#e6edf3" text-anchor="start">Clone</text>
+<text x="45" y="250.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="400" fill="#9da7b3" text-anchor="start">git clone</text>
+<path d="M180 229 L198 229" fill="none" stroke="#6e7681" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<rect x="200" y="190" width="148" height="78" rx="10" fill="#242a38" stroke="#5e688f" stroke-width="1"/>
+<text x="213" y="214.5" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Inter, Helvetica, Arial, sans-serif" font-size="10" font-weight="700" fill="#a5b4fc" text-anchor="start" letter-spacing="0.8">STEP 2</text>
+<text x="213" y="233.5" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Inter, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="600" fill="#e6edf3" text-anchor="start">Auto-discover</text>
+<text x="213" y="250.5" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Inter, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#9da7b3" text-anchor="start">repos and tools</text>
+<path d="M348 229 L366 229" fill="none" stroke="#6e7681" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<rect x="368" y="190" width="148" height="78" rx="10" fill="#242a38" stroke="#5e688f" stroke-width="1"/>
+<text x="381" y="214.5" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Inter, Helvetica, Arial, sans-serif" font-size="10" font-weight="700" fill="#a5b4fc" text-anchor="start" letter-spacing="0.8">STEP 3</text>
+<text x="381" y="233.5" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Inter, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="600" fill="#e6edf3" text-anchor="start">Tailor</text>
+<text x="381" y="250.5" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Inter, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#9da7b3" text-anchor="start">5 quick questions</text>
+<path d="M516 229 L534 229" fill="none" stroke="#6e7681" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<rect x="536" y="190" width="148" height="78" rx="10" fill="#242a38" stroke="#5e688f" stroke-width="1"/>
+<text x="549" y="214.5" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Inter, Helvetica, Arial, sans-serif" font-size="10" font-weight="700" fill="#a5b4fc" text-anchor="start" letter-spacing="0.8">STEP 4</text>
+<text x="549" y="233.5" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Inter, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="600" fill="#e6edf3" text-anchor="start">Compile + test</text>
+<text x="549" y="250.5" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Inter, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#9da7b3" text-anchor="start">render + verify</text>
+<path d="M684 229 L702 229" fill="none" stroke="#6e7681" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<rect x="704" y="190" width="144" height="78" rx="10" fill="#192d2e" stroke="#25775e" stroke-width="1"/>
+<text x="776.0" y="214.5" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Inter, Helvetica, Arial, sans-serif" font-size="10" font-weight="700" fill="#34d399" text-anchor="middle" letter-spacing="0.8">READY</text>
+<text x="776.0" y="233.5" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Inter, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="600" fill="#e6edf3" text-anchor="middle">Live</text>
+<text x="776.0" y="250.5" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Inter, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#9da7b3" text-anchor="middle">workstation up</text>
+<path d="M232 126 L232 158 L280.0 158" fill="none" stroke="#6e7681" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M648 126 L648 158 L280.0 158" fill="none" stroke="#6e7681" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M274.0 158 L274.0 188" fill="none" stroke="#6e7681" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<rect x="362.7575" y="149" width="154.48500000000004" height="18" rx="4" fill="#0d1117"/>
+<text x="440" y="162" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Inter, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="500" fill="#9da7b3" text-anchor="middle">either path runs discovery</text>
+</svg>

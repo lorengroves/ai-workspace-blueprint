@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 420" width="880" height="420" role="img" aria-labelledby="t d"><title id="t">Repository tour</title><desc id="d">Five stacked layers, read top to bottom: root entrypoints, operating doctrine (doctrine/), master specifications (specs/), reference control plane (scripts/ and hooks/), adapters and templates (adapters/ and templates/).</desc><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1.5 L9 5 L1 8.5 z" fill="#94a3b8"/></marker></defs><rect x="0.5" y="0.5" width="879" height="419" rx="12" fill="#f8fafc" stroke="#e2e8f0"/>
+<rect x="32" y="24" width="816" height="60" rx="10" fill="#f3eefc" stroke="#bd9eee" stroke-width="1"/>
+<rect x="48" y="40" width="66" height="28" rx="6" fill="#e5d8f8"/>
+<text x="81" y="58.5" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Inter, Helvetica, Arial, sans-serif" font-size="10" font-weight="700" fill="#6d28d9" text-anchor="middle" letter-spacing="0.6">ENTRY</text>
+<text x="132" y="51" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Inter, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="600" fill="#0f172a" text-anchor="start">Root entrypoints</text>
+<text x="132" y="70" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Inter, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#475569" text-anchor="start">README, BOOTSTRAP_FOR_AI, config example</text>
+<rect x="798.3599999999999" y="43.5" width="31.64" height="21" rx="10.5" fill="#e8ddf9" stroke="#c5a9f0" stroke-width="1"/>
+<text x="814.18" y="57.96" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#6d28d9" text-anchor="middle">./</text>
+<path d="M440 84 L440 101" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<rect x="32" y="102" width="816" height="60" rx="10" fill="#f1f0fd" stroke="#b0acf3" stroke-width="1"/>
+<rect x="48" y="118" width="66" height="28" rx="6" fill="#dfdefa"/>
+<text x="81" y="136.5" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Inter, Helvetica, Arial, sans-serif" font-size="10" font-weight="700" fill="#4f46e5" text-anchor="middle" letter-spacing="0.6">LAYER 1</text>
+<text x="132" y="129" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Inter, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="600" fill="#0f172a" text-anchor="start">Operating doctrine</text>
+<text x="132" y="148" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Inter, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#475569" text-anchor="start">rules every agent loads: C1-C19, G1-G10</text>
+<rect x="750.6199999999999" y="121.5" width="79.38" height="21" rx="10.5" fill="#e3e1fb" stroke="#b9b5f5" stroke-width="1"/>
+<text x="790.31" y="135.96" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#4f46e5" text-anchor="middle">doctrine/</text>
+<path d="M440 162 L440 179" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<rect x="32" y="180" width="816" height="60" rx="10" fill="#f1f0fd" stroke="#b0acf3" stroke-width="1"/>
+<rect x="48" y="196" width="66" height="28" rx="6" fill="#dfdefa"/>
+<text x="81" y="214.5" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Inter, Helvetica, Arial, sans-serif" font-size="10" font-weight="700" fill="#4f46e5" text-anchor="middle" letter-spacing="0.6">LAYER 2</text>
+<text x="132" y="207" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Inter, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="600" fill="#0f172a" text-anchor="start">Master specifications</text>
+<text x="132" y="226" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Inter, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#475569" text-anchor="start">architecture, PRD, ENG, runtime, routing</text>
+<rect x="771.0799999999999" y="199.5" width="58.92" height="21" rx="10.5" fill="#e3e1fb" stroke="#b9b5f5" stroke-width="1"/>
+<text x="800.54" y="213.96" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#4f46e5" text-anchor="middle">specs/</text>
+<path d="M440 240 L440 257" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<rect x="32" y="258" width="816" height="60" rx="10" fill="#f0f1f3" stroke="#acb2bc" stroke-width="1"/>
+<rect x="48" y="274" width="66" height="28" rx="6" fill="#dee0e4"/>
+<text x="81" y="292.5" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Inter, Helvetica, Arial, sans-serif" font-size="10" font-weight="700" fill="#475569" text-anchor="middle" letter-spacing="0.6">LAYER 3</text>
+<text x="132" y="285" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Inter, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="600" fill="#0f172a" text-anchor="start">Reference control plane</text>
+<text x="132" y="304" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Inter, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#475569" text-anchor="start">router, evaluator, merger, guardrails</text>
+<rect x="696.06" y="277.5" width="133.94" height="21" rx="10.5" fill="#e2e4e7" stroke="#b5bbc3" stroke-width="1"/>
+<text x="763.03" y="291.96" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#475569" text-anchor="middle">scripts/ + hooks/</text>
+<path d="M440 318 L440 335" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<rect x="32" y="336" width="816" height="60" rx="10" fill="#f0f1f3" stroke="#acb2bc" stroke-width="1"/>
+<rect x="48" y="352" width="66" height="28" rx="6" fill="#dee0e4"/>
+<text x="81" y="370.5" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Inter, Helvetica, Arial, sans-serif" font-size="10" font-weight="700" fill="#475569" text-anchor="middle" letter-spacing="0.6">LAYER 4</text>
+<text x="132" y="363" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Inter, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="600" fill="#0f172a" text-anchor="start">Adapters and templates</text>
+<text x="132" y="382" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Inter, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#475569" text-anchor="start">worktree, wake, daemon; rendered files</text>
+<rect x="661.96" y="355.5" width="168.04" height="21" rx="10.5" fill="#e2e4e7" stroke="#b5bbc3" stroke-width="1"/>
+<text x="745.98" y="369.96" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#475569" text-anchor="middle">adapters/ + templates/</text>
+</svg>

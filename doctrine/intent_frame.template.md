@@ -12,12 +12,20 @@ short of that gets a reflection.
 
 ```mermaid
 flowchart LR
-  Msg["Owner message"] --> Frame["IF1 Build the Intent Frame"]
+  Msg["Owner message"] --> Frame["IF1 Intent Frame"]
   Frame --> Word{"Dispatch word?"}
-  Word -->|"no"| Reflect["IF2 Reflect: five beats, reads only"]
-  Word -->|"yes"| Card["IF3 Compile the frame into a card, then dispatch (C19)"]
+  Word -->|"no"| Reflect["IF2 Reflect<br/>five beats, read-only"]
+  Word -->|"yes"| Card["IF3 Compile card<br/>then dispatch, C19"]
   Reflect --> Ledger[("INTENT_LEDGER.md")]
   Card --> Ledger
+  class Frame,Reflect,Card ctrl
+  class Word gate
+  class Ledger store
+  class Msg human
+  classDef ctrl fill:#4f46e5,stroke:#3730a3,color:#ffffff
+  classDef gate fill:#b45309,stroke:#92400e,color:#ffffff
+  classDef store fill:#0e7490,stroke:#155e75,color:#ffffff
+  classDef human fill:#7c3aed,stroke:#5b21b6,color:#ffffff
 ```
 
 **IF1 · Build the frame.** On every message from {{OWNER_NAME}}, write an Intent Frame before

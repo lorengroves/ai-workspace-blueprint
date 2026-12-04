@@ -28,25 +28,50 @@ Topology diagrams are in [ARCHITECTURE.md](ARCHITECTURE.md); runtime state machi
 ## 2. Data flow
 
 ```mermaid
-flowchart LR
-  Config[("workspace.config.json")] --> Loader["config_loader.py"]
-  Loader --> Route["route.py"]
-  Matrix[("routing_matrix.json")] --> Route
-  Snap[("headroom snapshot")] --> Route
-  Card[(".swarm/cards/task.md")] --> Route
-  Route -->|"routing record"| Card
-  Card --> Lease[(".swarm/leases/task-id.json")]
-  Lease --> WT["worktree_adapter.py"]
-  WT --> Worker["Worker in its worktree"]
-  Worker -->|"Pidgin"| Bus[(".swarm/wake.jsonl")]
-  Bus --> Sup["Supervisor"]
-  Sup --> State[(".swarm/tasks_state.json")]
-  Worker -->|"DONE file + branch"| Eval["evaluator.py"]
-  Eval --> Outcomes[(".swarm/outcomes.jsonl")]
-  Outcomes -->|"trust map"| Snap
-  Eval -->|"MERGE_READY"| Merge["merge_branch.py"]
-  Merge --> Repo[("workspace repo")]
-  Safe["git_safe.py"] --> Rescue[("refs/rescue/ts-label")]
+flowchart TB
+  subgraph PLAN["1. Route"]
+    direction LR
+    Config[("Workspace config<br/>workspace.config.json")] --> Loader["Config loader<br/>config_loader.py"]
+    Loader --> Route["Router<br/>route.py"]
+    Matrix[("Routing matrix<br/>routing_matrix.json")] --> Route
+    Snap[("Headroom snapshot")] --> Route
+    Route -->|"routing record"| Card[("Task card<br/>.swarm/cards")]
+  end
+  subgraph RUN["2. Dispatch and run"]
+    direction LR
+    Lease[("Lease<br/>.swarm/leases")] --> WT["Worktree adapter<br/>worktree_adapter.py"]
+    WT --> Worker["Worker<br/>own worktree"]
+    Worker -->|"Pidgin"| Bus[("Wake bus<br/>.swarm/wake.jsonl")]
+    Bus --> Sup["Supervisor"]
+    Sup --> State[("Task state<br/>tasks_state.json")]
+  end
+  subgraph PROVE["3. Prove and merge"]
+    direction LR
+    Eval["Evaluator<br/>evaluator.py"] --> Outcomes[("Outcomes, feeds trust map<br/>outcomes.jsonl")]
+    Eval -->|"MERGE_READY"| Merge["Merger<br/>merge_branch.py"]
+    Merge --> Repo[("Workspace repo")]
+  end
+  subgraph SAFE["Safety net"]
+    direction LR
+    Safe["Git guard<br/>git_safe.py"] --> Rescue[("Rescue refs<br/>refs/rescue")]
+  end
+  PLAN -->|"task card"| RUN
+  RUN -->|"DONE + branch"| PROVE
+  RUN ~~~ SAFE
+  class Route,Sup ctrl
+  class Loader,WT,Worker,Safe infra
+  class Eval gate
+  class Merge ok
+  class Config,Matrix,Snap,Card,Lease,Bus,State,Outcomes,Repo,Rescue store
+  classDef ctrl fill:#4f46e5,stroke:#3730a3,color:#ffffff
+  classDef ok fill:#047857,stroke:#065f46,color:#ffffff
+  classDef gate fill:#b45309,stroke:#92400e,color:#ffffff
+  classDef infra fill:#475569,stroke:#334155,color:#ffffff
+  classDef store fill:#0e7490,stroke:#155e75,color:#ffffff
+  style PLAN fill:none,stroke:#94a3b8,stroke-dasharray:4 3,color:#7d8590
+  style RUN fill:none,stroke:#94a3b8,stroke-dasharray:4 3,color:#7d8590
+  style PROVE fill:none,stroke:#94a3b8,stroke-dasharray:4 3,color:#7d8590
+  style SAFE fill:none,stroke:#94a3b8,stroke-dasharray:4 3,color:#7d8590
 ```
 
 | Store | Writer | Readers | Shape |
@@ -79,21 +104,31 @@ A card moves through a small set of states recorded in `.swarm/tasks_state.json`
 
 ```mermaid
 stateDiagram-v2
-  [*] --> Drafted: orchestrator writes the card
-  Drafted --> Routed: route.py record pasted
+  [*] --> Drafted: card written
+  Drafted --> Routed: route.py record
   Routed --> Gated: advisor GO (M3, M4)
-  Routed --> Leased: lease acquired (M0, M1, M2)
-  Gated --> Leased: lease acquired
+  Routed --> Leased: lease (M0 to M2)
+  Gated --> Leased: lease
   Leased --> Active: worker ACK
-  Active --> Active: PROG each beat
-  Active --> Handoff: BLOCKED kind handoff
-  Handoff --> Active: successor ACK kind resume
-  Active --> Claimed: DONE with proof
-  Claimed --> MergeReady: evaluator passes
-  Claimed --> Quarantined: evaluator gate fails
+  Active --> Active: PROG beat
+  Active --> Handoff: BLOCKED handoff
+  Handoff --> Active: successor ACK
+  Active --> Claimed: DONE + proof
+  Claimed --> MergeReady: evaluator pass
+  Claimed --> Quarantined: gate fails
   MergeReady --> Merged: merge receipt
-  Quarantined --> Drafted: fresh card cut
+  Quarantined --> Drafted: fresh card
   Merged --> [*]
+  classDef ctrl fill:#4f46e5,stroke:#3730a3,color:#ffffff
+  classDef ok fill:#047857,stroke:#065f46,color:#ffffff
+  classDef gate fill:#b45309,stroke:#92400e,color:#ffffff
+  classDef infra fill:#475569,stroke:#334155,color:#ffffff
+  classDef fail fill:#b91c1c,stroke:#991b1b,color:#ffffff
+  class Drafted,Routed ctrl
+  class Gated,Claimed gate
+  class Leased,Active,Handoff infra
+  class MergeReady,Merged ok
+  class Quarantined fail
 ```
 
 `.swarm/tasks_state.json` holds one entry per task id:
@@ -117,14 +152,28 @@ stateDiagram-v2
 Before spawn, the dispatcher takes a lease so each task id runs exactly once:
 
 ```mermaid
-flowchart TD
-  Start["Dispatch request"] --> Lock["flock .swarm/fleet.lock"]
-  Lock --> Count{"Unexpired leases below the cap?"}
-  Count -->|"yes"| Create{"Create lease file with O_CREAT and O_EXCL"}
-  Count -->|"at cap"| Wait["Bounded polling wait"] --> Count
-  Create -->|"created"| Spawn["Spawn the worker"]
-  Create -->|"live lease exists"| Hold["Hold: task already running"]
-  Create -->|"expired lease"| Archive["Append old lease to expired.jsonl"] --> Create
+flowchart TB
+  Start["Dispatch request"] --> Lock["Take fleet lock<br/>.swarm/fleet.lock"]
+  Lock --> Count{"Leases below cap?"}
+  Count -->|"at cap"| Wait["Bounded wait"]
+  Wait --> Count
+  Count -->|"yes"| Create{"Create lease<br/>O_CREAT + O_EXCL"}
+  Create -->|"expired lease"| Archive[("Archive old lease<br/>expired.jsonl")]
+  Archive --> Create
+  Create -->|"created"| Spawn["Spawn worker"]
+  Create -->|"live lease"| Hold["Hold: already running"]
+  class Start,Lock ctrl
+  class Count,Create gate
+  class Wait infra
+  class Archive store
+  class Spawn ok
+  class Hold fail
+  classDef ctrl fill:#4f46e5,stroke:#3730a3,color:#ffffff
+  classDef ok fill:#047857,stroke:#065f46,color:#ffffff
+  classDef gate fill:#b45309,stroke:#92400e,color:#ffffff
+  classDef infra fill:#475569,stroke:#334155,color:#ffffff
+  classDef store fill:#0e7490,stroke:#155e75,color:#ffffff
+  classDef fail fill:#b91c1c,stroke:#991b1b,color:#ffffff
 ```
 
 1. Create `.swarm/leases/<task-id>.json` with `O_CREAT | O_EXCL` (atomic on local filesystems).
@@ -140,17 +189,32 @@ flowchart TD
 Two safety nets keep work recoverable.
 
 ```mermaid
-flowchart LR
-  subgraph Quarantine
-    Q1["Evaluator gate fails"] --> Q2["QUARANTINED row in outcomes.jsonl"]
-    Q2 --> Q3["Branch stays intact for inspection"]
-    Q3 --> Q4["Orchestrator cuts a fresh card"]
+flowchart TB
+  subgraph QUAR["Quarantine"]
+    direction LR
+    Q1["Evaluator gate fails"] --> Q2[("QUARANTINED row<br/>outcomes.jsonl")]
+    Q2 --> Q3["Branch kept intact"]
+    Q3 --> Q4["Fresh card cut"]
   end
-  subgraph Rescue
-    R1["git_safe.py reset, clean or stash"] --> R2["Snapshot to refs/rescue/ts-label"]
-    R2 --> R3["Verb runs, receipt printed"]
-    R3 --> R4["Restore with git stash apply ref"]
+  subgraph RESC["Rescue"]
+    direction LR
+    R1["Risky git verb<br/>git_safe.py"] --> R2[("Snapshot<br/>refs/rescue")]
+    R2 --> R3["Verb runs<br/>receipt printed"]
+    R3 --> R4["Restore<br/>git stash apply"]
   end
+  QUAR ~~~ RESC
+  class Q1 fail
+  class Q2,R2 store
+  class Q3,R1,R3 infra
+  class Q4 ctrl
+  class R4 ok
+  classDef ctrl fill:#4f46e5,stroke:#3730a3,color:#ffffff
+  classDef ok fill:#047857,stroke:#065f46,color:#ffffff
+  classDef infra fill:#475569,stroke:#334155,color:#ffffff
+  classDef store fill:#0e7490,stroke:#155e75,color:#ffffff
+  classDef fail fill:#b91c1c,stroke:#991b1b,color:#ffffff
+  style QUAR fill:none,stroke:#94a3b8,stroke-dasharray:4 3,color:#7d8590
+  style RESC fill:none,stroke:#94a3b8,stroke-dasharray:4 3,color:#7d8590
 ```
 
 | Net | Trigger | What is kept | How to restore |
@@ -197,17 +261,21 @@ object, the router routes by shape alone and says so in its record.
 
 ```mermaid
 classDiagram
+  direction TB
   class WorktreeAdapter {
+    <<interface>>
     +create(name, base) Worktree
     +launch(worktree, command) Worktree
     +remove(worktree) commands
   }
   class WakeAdapter {
+    <<interface>>
     +post(task, status, payload, meta) event_id
     +read(task, limit) records
     +deliver(line)
   }
   class DaemonAdapter {
+    <<interface>>
     +render(kind, services, prefix, root) files
   }
   WorktreeAdapter <|-- OrcaAdapter

@@ -16,7 +16,15 @@ live in `.swarm/daemon/` and are installed only with {{OWNER_NAME}}'s approval (
 
 ```mermaid
 flowchart LR
-    Daemons[Check Daemons] --> Health[Verify Health Endpoints] --> Databases[Confirm Databases] --> Ready[Ready]
+    Daemons["Check daemons"] --> Health["Verify health endpoints"] --> Databases[("Confirm databases")] --> Ready(["Ready"])
+    class Ready ok
+    class Health gate
+    class Daemons infra
+    class Databases store
+    classDef ok fill:#047857,stroke:#065f46,color:#ffffff
+    classDef gate fill:#b45309,stroke:#92400e,color:#ffffff
+    classDef infra fill:#475569,stroke:#334155,color:#ffffff
+    classDef store fill:#0e7490,stroke:#155e75,color:#ffffff
 ```
 
 
