@@ -11,7 +11,9 @@ Checks, each reported on its own line:
   7. bootstrap_workspace.py --dry-run renders and validates a full workspace;
   8. quickstart discovery, previews, saved config, and installed routing round-trip;
   9. adapters: Pidgin round-trips, every daemon kind renders, every worktree kind dry-runs;
-  10. hostile-input security regressions and punctuation hygiene.
+  10. hostile-input security regressions and punctuation hygiene;
+  11. the hot path: delegate.py dry-runs, launches into a scratch repository, refuses a
+      duplicate, and its card parses in evaluator.py; render_card.py renders every example.
 
 Exit 0 and print `OK` when all pass; exit 1 otherwise.
 
@@ -38,7 +40,8 @@ REQUIRED = [
     "README.md", "BOOTSTRAP_FOR_AI.md", "workspace.config.example.json", ".gitignore",
     "doctrine/cto_cpo_directive.template.md", "doctrine/user_global.template.md",
     "doctrine/clickable_links.template.md", "doctrine/delegation_mechanics.template.md",
-    "doctrine/git_safety_helpers.template.md",
+    "doctrine/git_safety_helpers.template.md", "doctrine/communication_formatting.template.md",
+    "doctrine/intent_frame.template.md", "LICENSE", "PUBLISHING.md",
     "specs/AI_WORKSPACE_MASTER_PRD.md", "specs/AI_WORKSPACE_MASTER_ENG.md", "specs/ARCHITECTURE.md",
     "specs/RUNTIME_PROTOCOLS.md", "specs/ROUTING_TABLE.md", "specs/TASK_CARD.md", "specs/PIDGIN.md",
     "specs/HANDOFF_PROTOCOL.md",
@@ -46,7 +49,8 @@ REQUIRED = [
     "scripts/verify_routing_docs.py", "scripts/verify_agents_disposition.py", "scripts/evaluator.py",
     "scripts/git_safe.py", "scripts/merge_branch.py", "scripts/bootstrap_workspace.py",
     "scripts/verify_sanitized.py", "scripts/verify_blueprint_integrity.py",
-    "scripts/examples/headroom.example.json",
+    "scripts/examples/headroom.example.json", "scripts/delegate.py", "scripts/render_card.py",
+    "scripts/examples/card.progress.example.json", "scripts/examples/card.decision.example.json",
     "adapters/worktree_adapter.py", "adapters/wake_adapter.py", "adapters/daemon_adapter.py",
     "hooks/_hook_common.py", "hooks/enforce_git_safety.py", "hooks/enforce_delegation.py", "hooks/enforce_links.py", "hooks/turn_budget.py",
     "templates/AGENTS.template.md", "templates/CLAUDE.template.md", "templates/REBOOT_MANIFEST.template.md",
@@ -267,6 +271,58 @@ def check_adapters() -> list[str]:
     return errors
 
 
+def check_hot_path() -> list[str]:
+    """delegate.py end to end in a scratch repository, plus render_card.py on every example payload."""
+    import evaluator
+
+    errors: list[str] = []
+    for example in sorted((SCRIPT_DIR / "examples").glob("card.*.example.json")):
+        for fmt in ("markdown", "html"):
+            result = run([sys.executable, "scripts/render_card.py", "--input", str(example), "--format", fmt])
+            if result.returncode != 0 or "Observed at" not in result.stdout:
+                errors.append(f"render_card {example.name} {fmt}: {result.stderr.strip()[:200]}")
+    with tempfile.TemporaryDirectory(prefix="blueprint-hotpath-") as tmp:
+        repo = Path(tmp) / "repo"
+        repo.mkdir()
+        git = ["git", "-C", str(repo), "-c", "user.name=smoke", "-c", "user.email=smoke@example.com"]
+        subprocess.run(["git", "init", "-q", str(repo)], check=True)
+        (repo / "a.txt").write_text("hi\n", encoding="utf-8")
+        subprocess.run(git + ["add", "a.txt"], check=True)
+        subprocess.run(git + ["commit", "-qm", "init"], check=True)
+        config = json.loads((ROOT / "workspace.config.example.json").read_text(encoding="utf-8"))
+        config["workspace_root"] = str(repo)
+        config["adapters"]["worktree"] = {"kind": "subprocess",
+                                          "options": {"worktrees_dir": str(repo / ".worktrees"), "branch_prefix": "swarm/"}}
+        for tier in config["models"]["tiers"].values():
+            tier["launch"] = "true {card}"
+        cfg = Path(tmp) / "config.json"
+        cfg.write_text(json.dumps(config), encoding="utf-8")
+        base = [sys.executable, "scripts/delegate.py", "submit", "--config", str(cfg), "--goal", "Edit a",
+                "--diff", "hi becomes hello", "--files", "a.txt", "--verify", "cat a.txt",
+                "--headroom", "scripts/examples/headroom.example.json"]
+        dry = run(base + ["--dry-run"])
+        if not dry.stdout.startswith("SWARM_NOT_DISPATCHED reason=dry_run"):
+            errors.append(f"delegate dry-run: {dry.stdout[:200]} {dry.stderr[:200]}")
+        live = run(base)
+        first = live.stdout.splitlines()[0] if live.stdout else ""
+        if not first.startswith("SWARM_DISPATCHED id="):
+            errors.append(f"delegate launch: {live.stdout[:200]} {live.stderr[:200]}")
+        else:
+            receipt = json.loads(live.stdout.splitlines()[1])
+            parsed = evaluator.parse_card(Path(receipt["card"]).read_text(encoding="utf-8"))
+            if parsed["errors"] or parsed["own"] != ["a.txt"] or parsed["verify"] != "cat a.txt":
+                errors.append(f"delegate card does not parse in evaluator: {parsed}")
+            if not Path(receipt["worktree"]).is_dir():
+                errors.append("delegate launch created no worktree")
+        again = run(base)
+        if not again.stdout.startswith("SWARM_NOT_DISPATCHED reason=duplicate"):
+            errors.append(f"delegate duplicate refusal: {again.stdout[:200]}")
+        bad = run([a if a != "cat a.txt" else "cat a.txt; rm -rf x" for a in base])
+        if not bad.stdout.startswith("SWARM_NOT_DISPATCHED reason=invalid_request"):
+            errors.append(f"delegate shell metacharacter refusal: {bad.stdout[:200]}")
+    return errors
+
+
 def check_security_regressions() -> list[str]:
     """Exercise hostile inputs without contacting endpoints or starting services."""
     import hashlib
@@ -448,6 +504,9 @@ def main() -> int:
     report.append(f"quickstart discovery, dry-run, install and compatibility: {'ok' if not errs else 'FAIL'}")
     errs = check_adapters(); failures += errs
     report.append(f"adapters smoke: {'ok' if not errs else 'FAIL'}")
+
+    errs = check_hot_path(); failures += errs
+    report.append(f"hot path (delegate.py, render_card.py): {'ok' if not errs else 'FAIL'}")
 
     errs = check_security_regressions(); failures += errs
     report.append(f"security regressions: {'ok' if not errs else 'FAIL'}")

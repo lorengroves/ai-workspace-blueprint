@@ -1,0 +1,15 @@
+{
+  "layout": "progress",
+  "observed_at": "2026-12-04T18:00:00+00:00",
+  "rev": "r1",
+  "next": "Evaluator reruns the verify command on swarm-demo-1",
+  "bottleneck": "swarm-demo-2 waits on a schema decision",
+  "changed": "swarm-demo-1 moved from active to proven",
+  "tasks": [
+    {"name": "swarm-demo-2 schema migration", "status": "blocked"},
+    {"name": "swarm-demo-3 API handlers", "status": "active",
+     "phases": [{"name": "build", "status": "proven"}, {"name": "verify", "status": "active"}]},
+    {"name": "swarm-demo-1 config loader", "status": "proven"},
+    {"name": "swarm-demo-4 docs", "status": "pending"}
+  ]
+}

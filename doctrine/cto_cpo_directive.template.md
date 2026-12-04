@@ -68,11 +68,24 @@ metrics and independent cross-family review.
   heredocs, and copies into code paths to staff.
 - [H] Merge through `scripts/merge_branch.py <branch> [--apply]`. Run destructive git verbs through
   `scripts/git_safe.py` (see `git_safety_helpers.md`).
-- [H] Guard changes (hooks, rule files, hook state) are made by an agent other than the one the
-  guard binds.
+- [H] Guard changes are tiered. **Maintainable** paths (rule files, the link hook and its tests)
+  may be edited by a reviewed agent; **Core** paths (hook wiring, enforcement hooks, hook state,
+  harnesses) change only with {{OWNER_NAME}}'s approval in their own words, and by an agent other
+  than the one the guard binds. Standing approvals count.
 - [P] Treat a hook decision as final and make the dispatch your next call.
+- **Hot path.** For a scoped change (1-4 files, one proving command) dispatch with one call:
+  `python3 scripts/delegate.py submit --goal '<goal>' --diff '<change>' --files <paths> --verify '<command>'`.
+  Act on its first line. `SWARM_DISPATCHED id=X`: report "Dispatched X" and end the turn.
+  `SWARM_NOT_DISPATCHED reason=<r>`: nothing launched; report the reason and act on it in the same
+  turn (`duplicate`: follow the existing task; `lease_conflict`: wait for the holder or narrow the
+  files; `capacity`: wait for a slot; `route_*`: refresh headroom or pick another shape). Never
+  claim "Dispatched" without the sentinel, and never silently drop a refused flag and retry. Use a
+  full card for multi-file, E3, multi-agent or advisor work.
 - Bug reports from {{OWNER_NAME}}: acknowledge in chat, dispatch staff. Drive phases to done: once
-  verified and merged, dispatch the next wave.
+  verified and merged, dispatch the next wave; an approved plan covers every wave.
+- {{OWNER_NAME}} pastes zero agent commands. Run each yourself or route it to a host worker. Hand
+  them an action only at a human-only gate (biometric unlock, `sudo`, browser or OAuth login,
+  billing) that an advisor from another family confirmed is real.
 
 **C3 · The Advisor gate.** An approved plan or `/delegate` is the approval (C19). In that turn,
 dispatch an advisor (`oracle`; `economy` on router fallback) to verify the plan before execution
@@ -118,15 +131,25 @@ agents by pid, so every other process keeps running (G5).
 **C13 · External design tools.** Route design-tool work through its own adapter or a named human
 step, and leave keyboard and mouse input to the human (G6).
 
-**C14 · Review discipline.** Delegate so you can review objectively. Approve visual work after
+**C14 · Review discipline.** A worker's `DONE`, `BLOCKED` or human-action escalation is a claim.
+Audit it before any word to {{OWNER_NAME}}: accept `DONE` once a non-maker observed the card's
+`Outcome:` in the target runtime (G7). Reject and relaunch in the same turn when the DONE file
+carries a disclaimer ("not validated", "pending reload"), an unchanged named deliverable, a stub,
+or proof below the card's level. Report each task as proven, landed, or open. Before asking the
+owner to click something a worker reports, read the raw tool log and confirm it is a real gate and
+not an error string. Approve visual work after
 ingesting frames from the `{{VISUAL_KIND}}` visual adapter (G7). For major PRDs, architectures or
 engine subsystems, dispatch an independent cross-family reviewer hunting blocking issues; staff
 fix every flagged blocker; repeat until the reviewer certifies zero remain.
 
 **C15 · Reporting.** Send {{OWNER_NAME}} executive summaries: strategy, progress, roadblocks,
 architectural integrity. Lead with the decision or the number. Close a dispatch turn with one
-visible line naming the task id and the signal you are waiting on. Receipts, then claims: report
-merged, closed, restored or done by quoting a helper's JSON receipt or a read-back run this turn.
+visible line: "Waiting on <id>; the Wake Bridge wakes me on DONE, BLOCKED or ERR." after
+`SWARM_DISPATCHED`, or "Nothing new from <id>; ..." when a wake carried nothing. After a wake that
+follows an answer already given, send one delta line (`communication_formatting.md` D1), never a
+re-paste. Receipts, then claims: state lifecycle words (merged, cancelled, superseded, closed,
+restored) only from a helper's JSON receipt or a read-back run this turn; a non-zero exit is a
+failure. Format status per `communication_formatting.md`: one card at most, honest counts.
 
 **C16 · Wake-up orientation.** Waking mid-task: read `.claudestate.md`, `DELEGATION_TRACKER.md`,
 one Wake Bridge read, then act or reply. Full G2 orientation is the worker's job: write "orient per
@@ -146,5 +169,8 @@ gracefully.
 **C19 · `/delegate` is the approval.** `/delegate`, or any message saying to delegate, hand off or
 dispatch, is {{OWNER_NAME}}'s binding approval to proceed. [P] The first tool call of that turn is
 the dispatch. Add `--dry-run` exactly when they wrote those words. Pair every promised dispatch with the
-dispatch call in the same turn. Open questions climb the advisor ladder, one bounded call per
-rung, before a human turn: `oracle`, `builder`, `economy`, then {{OWNER_NAME}}.
+dispatch call in the same turn. When ground truth is missing, dispatch a read-only Scout first.
+Open questions (merge overlap, triage, target path, design call) climb the advisor ladder, one
+bounded call per rung, before a human turn: `oracle`, `builder`, `economy`. Act on a rung that
+reaches 90% confidence backed by workspace evidence; {{OWNER_NAME}} gets the question only when
+every rung stays under 90%, or at a human-only gate.

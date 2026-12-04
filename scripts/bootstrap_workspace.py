@@ -113,6 +113,24 @@ def reject_symlinks(path: Path) -> None:
             raise SystemExit(f"refusing to write through symlink: {parent}")
 
 
+def canonical_target(path: Path) -> Path:
+    """Resolve root-owned system symlinks above the target (macOS /tmp, /var, /etc).
+
+    Only ancestors whose link is owned by uid 0 are followed; the target itself and every
+    user-owned link stay literal, so reject_symlinks still refuses them.
+    """
+    path = Path(os.path.abspath(path))
+    changed = True
+    while changed:
+        changed = False
+        for ancestor in reversed(path.parents):
+            if os.path.lexists(ancestor) and ancestor.is_symlink() and os.lstat(ancestor).st_uid == 0:
+                path = ancestor.resolve() / path.relative_to(ancestor)
+                changed = True
+                break
+    return path
+
+
 def write(target: Path, rel: str, body: str, force: bool, written: list[str]) -> None:
     path = target / rel
     reject_symlinks(path)
@@ -338,12 +356,12 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         source = args.config
         if args.quickstart and not source:
-            candidate = (Path(args.target).expanduser() if args.target else Path.cwd()) / "workspace.config.json"
+            candidate = (canonical_target(Path(args.target).expanduser()) if args.target else Path.cwd()) / "workspace.config.json"
             if os.path.lexists(candidate):
                 raise ValueError(f"found {candidate}; pass --config explicitly after reviewing it")
             source = str(EXAMPLE_CONFIG)
         config = load_config(source)
-        target = Path(args.target).expanduser() if args.target else workspace_root(config)
+        target = canonical_target(Path(args.target).expanduser() if args.target else workspace_root(config))
         reject_symlinks(target)
         target = target.resolve()
         config["workspace_root"] = str(target)

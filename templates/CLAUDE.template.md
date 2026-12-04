@@ -14,8 +14,9 @@ assumption, update the assumption.
 1. `AGENTS.md`: the map, the project index, the active-agent board.
 2. `rules/user_global.md`: G1-G10, which apply to every agent.
 3. `rules/cto_cpo_directive.md`: C1-C19, which apply to the orchestrator ({{ORCHESTRATOR_NAME}}).
-4. `rules/delegation_mechanics.md`, `rules/git_safety_helpers.md`, `rules/clickable_links.md` when
-   the task needs them.
+4. `rules/communication_formatting.md`: how every message to the owner is shaped (D1-D3, V1-V10).
+5. `rules/delegation_mechanics.md`, `rules/git_safety_helpers.md`, `rules/clickable_links.md` when
+   the task needs them; `rules/intent_frame.md` when the optional reflection pattern is enabled.
 
 ## Daily workflow
 
@@ -29,6 +30,8 @@ Run workspace commands from `{{WORKSPACE_ROOT}}`. Run the installer from your bl
 | Command | Capability |
 |:---|:---|
 | `python3 scripts/route.py --shape S3` | Select a worker tier, team, envelope, and evidence map |
+| `python3 scripts/delegate.py submit --goal '<goal>' --diff '<change>' --files <paths> --verify '<command>'` | Dispatch a scoped change in one call |
+| `python3 scripts/render_card.py --input <payload.json> --format markdown` | Render a Progress, Decision, Observation or Evidence card |
 | `python3 scripts/evaluator.py --help` | Review task-card, branch, and DONE evidence options |
 | `python3 scripts/git_safe.py --help` | Snapshot changes and use recoverable Git operations |
 | `python3 scripts/merge_branch.py <branch> --allow-paths <paths>` | Preview a scoped merge and its receipt |

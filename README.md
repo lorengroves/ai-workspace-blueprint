@@ -22,6 +22,8 @@ models and your tools.
 | Isolated Git worktrees | every agent builds in its own directory, so parallel work stays clean |
 | An automated evaluator | every DONE arrives with its proof, its diff and an independent review |
 | A Push/Wake Bridge | the orchestrator hears about results the moment they land |
+| A one-call hot path | `delegate.py` routes, carves a worktree and launches a worker in one command |
+| A visual grammar for status | four canonical cards keep every update short, honest and scannable |
 
 ---
 
@@ -101,6 +103,23 @@ sequenceDiagram
 | Merge | a JSON receipt naming the merge commit |
 | Report | a short executive summary that leads with the result |
 
+### The one-call hot path
+
+Small, scoped changes skip the hand-written card. One command validates the request, routes it,
+checks for duplicates and file leases, writes the quick card, and launches the worker in its own
+worktree:
+
+```sh
+python3 scripts/delegate.py submit --goal 'Fix the off-by-one in scripts/foo.py' \
+  --diff 'range(1, n) becomes range(0, n) at foo.py:42' \
+  --files scripts/foo.py scripts/test_foo.py --verify 'python3 -m unittest scripts.test_foo'
+```
+
+The first line of output is the whole answer: `SWARM_DISPATCHED id=<id>`, or
+`SWARM_NOT_DISPATCHED reason=<duplicate|lease_conflict|capacity|route_*|invalid_request|dry_run>`
+with a JSON receipt underneath. Add `--dry-run` to see the card and the worktree plan without
+launching anything.
+
 ## 3. The 5-tier staff and the cost/velocity router
 
 Every task has a **shape** (S1-S10). The router maps each shape to the tier that delivers it best,
@@ -178,6 +197,8 @@ supervisord services so their private log destinations are ready.
 |:---|:---|:---|
 | Multi-Repo Router | [`templates/AGENTS.template.md`](templates/AGENTS.template.md) | renders an `AGENTS.md` that tells every agent which repo owns which work |
 | Constitutional Operating Rules | [`doctrine/`](doctrine/) | C1-C19 for the orchestrator and G1-G10 for every agent, loaded into each session |
+| One-Call Delegation | [`scripts/delegate.py`](scripts/delegate.py) | routes, leases, writes the quick card and launches the worker, answering with a sentinel |
+| Communication Grammar v2 | [`doctrine/communication_formatting.template.md`](doctrine/communication_formatting.template.md) + [`scripts/render_card.py`](scripts/render_card.py) | Progress, Decision, Observation and Evidence cards with honest counts |
 | Deterministic Shape Router | [`scripts/route.py`](scripts/route.py) | turns a shape plus a headroom snapshot into a routing record |
 | Automated Receipt Evaluator | [`scripts/evaluator.py`](scripts/evaluator.py) | gates every DONE on its receipt, scope, tests and review |
 | Rehearsal-First Branch Merger | [`scripts/merge_branch.py`](scripts/merge_branch.py) | trial-merges in memory, then merges with a JSON receipt |
@@ -219,6 +240,8 @@ flowchart TB
 | [README.md](README.md) | this homepage: how the workstation runs and how to install it |
 | [BOOTSTRAP_FOR_AI.md](BOOTSTRAP_FOR_AI.md) | the four-stage script your AI agent follows to build your workstation |
 | [workspace.config.example.json](workspace.config.example.json) | a complete example config: owner, models, adapters, guardrails, projects, services |
+| [PUBLISHING.md](PUBLISHING.md) | how to publish your own fork with a fresh history and zero personal data |
+| [LICENSE](LICENSE) | MIT |
 
 ### Layer 1: Operating doctrine ([`doctrine/`](doctrine/))
 
@@ -229,6 +252,8 @@ flowchart TB
 | [delegation_mechanics.template.md](doctrine/delegation_mechanics.template.md) | token economy, quick and full cards, envelopes, handoff and the advisor ladder |
 | [git_safety_helpers.template.md](doctrine/git_safety_helpers.template.md) | the safe verbs for stash, reset, snapshot and merge in a shared checkout |
 | [clickable_links.template.md](doctrine/clickable_links.template.md) | the footer contract that makes every cited file a working link |
+| [communication_formatting.template.md](doctrine/communication_formatting.template.md) | visual grammar v2: duplicate-message rules D1-D3, V1-V10, icon legend, four canonical cards |
+| [intent_frame.template.md](doctrine/intent_frame.template.md) | optional: the orchestrator reflects on each message and compiles an Intent Frame into the card on a dispatch word |
 
 ### Layer 2: Master specifications ([`specs/`](specs/))
 
@@ -250,6 +275,9 @@ flowchart TB
 | [scripts/config_loader.py](scripts/config_loader.py) | loads and validates `workspace.config.json` for every other script |
 | [scripts/routing_matrix.json](scripts/routing_matrix.json) | the single machine-readable source of routing truth |
 | [scripts/route.py](scripts/route.py) | picks a tier, envelope and reviewer for a shape and prints the routing record |
+| [scripts/delegate.py](scripts/delegate.py) | the one-call hot path: validate, route, lease, card, worktree, launch, sentinel |
+| [scripts/render_card.py](scripts/render_card.py) | renders the four canonical status cards as HTML or Markdown from a small JSON payload |
+| [scripts/examples/card.progress.example.json](scripts/examples/card.progress.example.json) | a worked Progress card payload (a Decision example sits beside it) |
 | [scripts/evaluator.py](scripts/evaluator.py) | turns a DONE claim into MERGE_READY or QUARANTINED |
 | [scripts/merge_branch.py](scripts/merge_branch.py) | rehearses a merge with `git merge-tree`, then applies it with a receipt |
 | [scripts/git_safe.py](scripts/git_safe.py) | snapshot-first stash, reset and clean for shared checkouts |
@@ -257,7 +285,7 @@ flowchart TB
 | [scripts/verify_routing_docs.py](scripts/verify_routing_docs.py) | keeps the routing table in lockstep with the JSON matrix |
 | [scripts/verify_agents_disposition.py](scripts/verify_agents_disposition.py) | keeps `AGENTS.md` in lockstep with the directory disposition |
 | [scripts/verify_sanitized.py](scripts/verify_sanitized.py) | scans the kit for personal data and secrets before you publish a fork |
-| [scripts/verify_blueprint_integrity.py](scripts/verify_blueprint_integrity.py) | checks files, links, JSON, Python, routing, bootstrap and adapters in one run |
+| [scripts/verify_blueprint_integrity.py](scripts/verify_blueprint_integrity.py) | checks files, links, JSON, Python, routing, bootstrap, adapters and the hot path in one run |
 | [scripts/examples/headroom.example.json](scripts/examples/headroom.example.json) | a worked headroom snapshot for the router |
 | [hooks/_hook_common.py](hooks/_hook_common.py) | shared hook plumbing: config, modes and the shadow log |
 | [hooks/enforce_delegation.py](hooks/enforce_delegation.py) | PreToolUse guard that keeps the orchestrator delegating code work |
@@ -289,7 +317,11 @@ PYTHONDONTWRITEBYTECODE=1 python3 scripts/verify_blueprint_integrity.py
 ```
 
 All three print `OK`. Before you publish your own fork, add your names to the privacy scan with
-`--deny "<your name>,<your company>"`.
+`--deny "<your name>,<your company>"`, then follow [PUBLISHING.md](PUBLISHING.md).
+
+## License
+
+MIT. See [LICENSE](LICENSE).
 
 ## Requirements
 

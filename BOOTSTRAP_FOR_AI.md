@@ -300,7 +300,7 @@ This writes, under the target:
 |:---|:---|
 | `AGENTS.md`, `CLAUDE.md`, `REBOOT_MANIFEST.md`, `services.json` | `templates/` |
 | `_docs/quorum/directory_disposition.md` | `templates/directory_disposition.template.md` |
-| `rules/cto_cpo_directive.md`, `rules/user_global.md`, `rules/delegation_mechanics.md`, `rules/clickable_links.md`, `rules/git_safety_helpers.md` | `doctrine/` |
+| `rules/cto_cpo_directive.md`, `rules/user_global.md`, `rules/communication_formatting.md`, `rules/delegation_mechanics.md`, `rules/clickable_links.md`, `rules/git_safety_helpers.md`, `rules/intent_frame.md` | `doctrine/` |
 | `_docs/*.md` | `specs/` |
 | `scripts/`, `adapters/`, `hooks/` | copied, with `routing_matrix.json` merged with the owner's models |
 | `.swarm/daemon/*` | rendered by the daemon adapter, ready for the owner to install in 3.5 |
@@ -318,10 +318,14 @@ Every session loads the rules from its CLI's instruction file. For each CLI the 
 
 | CLI | Wiring |
 |:---|:---|
-| Claude Code | `CLAUDE.md` at the root loads automatically; add `@rules/user_global.md` and, for the orchestrator session, `@rules/cto_cpo_directive.md` |
+| Claude Code | `CLAUDE.md` at the root loads automatically; add `@rules/user_global.md` and `@rules/communication_formatting.md`, and, for the orchestrator session, `@rules/cto_cpo_directive.md` |
 | Codex CLI | `AGENTS.md` at the root loads automatically; append a "Rules" section pointing at `rules/user_global.md` |
 | Gemini CLI | symlink or copy into the CLI's rules or context file location |
 | Others | point the CLI's project-instructions file at `AGENTS.md` and `rules/user_global.md` |
+
+`rules/intent_frame.md` is optional. Ask the owner whether they want the orchestrator to reflect
+on each message before dispatching (the Intent Frame pattern); wire it into the orchestrator
+session only on a yes.
 
 ### 3.4 Install the hooks **[APPROVAL]**
 
@@ -433,6 +437,12 @@ Prove the control plane end to end at zero model cost:
    `python3 scripts/evaluator.py --card .swarm/cards/bootstrap-smoke.md --done _docs/swarms/bootstrap-smoke/done-bootstrap-smoke-0.md --no-review-required --rerun`.
    The verdict is `MERGE_READY`.
 6. Post `DONE` with `--meta proof:_docs/swarms/bootstrap-smoke/done-bootstrap-smoke-0.md`.
+7. Plan the one-call hot path the orchestrator will use every day:
+   `python3 scripts/delegate.py submit --goal 'Smoke test' --diff 'no change' --files AGENTS.md --verify 'python3 scripts/verify_routing_docs.py' --dry-run`.
+   The first line is `SWARM_NOT_DISPATCHED reason=dry_run` and the receipt carries the card path,
+   the routed tier and the worktree plan. Without `--dry-run` it prints `SWARM_DISPATCHED id=<id>`.
+8. Render a status card: `python3 scripts/render_card.py --input scripts/examples/card.progress.example.json --format markdown`.
+   It ends with an `Observed at` line.
 
 ### 4.4 Report to the owner
 

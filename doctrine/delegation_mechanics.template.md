@@ -43,6 +43,20 @@ billing, and report a telemetry gap as unknown cost.
 Batch sibling one-line fixes into one quick card per file set. When a quick card outgrows one
 envelope, re-cut it as a full card.
 
+`scripts/delegate.py submit` writes the quick card, routes it, checks duplicates, leases and the
+concurrency cap, and launches the worker in one call (`--dry-run` plans without launching):
+
+| First stdout line | Meaning | Your next move |
+|:---|:---|:---|
+| `SWARM_DISPATCHED id=<id>` | a worker launched in its own worktree | report "Dispatched <id>", end the turn |
+| `SWARM_NOT_DISPATCHED reason=duplicate` | the same goal and files are already live | follow the existing task named in the receipt |
+| `SWARM_NOT_DISPATCHED reason=lease_conflict` | another live task owns one of the files | wait for its DONE or narrow `--files` |
+| `SWARM_NOT_DISPATCHED reason=capacity` | the C18 cap is full | wait for a slot over the Wake Bridge |
+| `SWARM_NOT_DISPATCHED reason=route_<code>` | the router refused (stale meter, pinned seat) | refresh headroom or choose another shape |
+| `SWARM_NOT_DISPATCHED reason=invalid_request` | the request failed validation | fix the listed errors and resubmit |
+
+`delegate.py status --task <id>` is one bounded snapshot read; it never waits.
+
 ## 3. The Advisor gate
 
 | Step | Action |

@@ -13,6 +13,8 @@ Checks:
     Slack `xox?-` and `xapp-`, AWS `AKIA`, Google `AIza`, Stripe live keys, JWTs,
     private key blocks);
   * private mDNS and LAN host names (`*.local`, `*.lan`, `*.internal`, `*.home.arpa`);
+  * private and tailnet IPv4 addresses (10/8, 172.16/12, 192.168/16, 100.64/10);
+  * personal Matrix user ids (`@name:server`);
   * the Unicode em dash, U+2014, in any text file;
   * deny-list terms supplied by the publisher, never stored in this file:
     --deny "Acme Corp,Jane" (comma separated), the SANITIZE_DENY env var (comma
@@ -41,7 +43,8 @@ SKIP_DIRS = {".git", "__pycache__", "node_modules", ".venv", "venv"}
 BINARY_SUFFIXES = {".png", ".jpg", ".jpeg", ".gif", ".pdf", ".zip", ".gz", ".ico", ".woff", ".woff2"}
 ALLOWED_EMAIL_DOMAINS = frozenset({"example.com", "example.org", "example.net",
                                    "users.noreply.github.com", "noreply.anthropic.com"})
-ALLOWED_EMAILS = frozenset({"noreply" + "@" + "anthropic.com"})
+# git@github.com is the public SSH remote user, documented in PUBLISHING.md.
+ALLOWED_EMAILS = frozenset({"noreply" + "@" + "anthropic.com", "git" + "@" + "github.com"})
 # Public cloud metadata names occur in defensive SSRF blocklists.
 # The private-host pattern matches the final two labels.
 ALLOWED_HOSTS = frozenset({"localhost", "google.internal", "metadata.google.internal"})
@@ -66,6 +69,9 @@ PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     ("stripe live key", re.compile(r"\bsk_" + r"live_[0-9A-Za-z]{24,}")),
     ("jwt", re.compile(r"\bey" + r"J[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}")),
     ("private host name", re.compile(r"\b[\w-]+\." + r"(?:local|lan|internal|home\.arpa)\b")),
+    ("private ip address", re.compile(r"(?<![\w.])(?:10\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01])|192\.168|"
+                                      r"100\.(?:6[4-9]|[7-9]\d|1[01]\d|12[0-7]))\.\d{1,3}\.\d{1,3}(?![\w.])")),
+    ("matrix user id", re.compile(r"(?<![\w])@[a-z0-9._=-]{2,}:[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")),
     ("private key block", re.compile(r"-----BEGIN [A-Z ]*PRIV" + r"ATE KEY-----")),
 ]
 

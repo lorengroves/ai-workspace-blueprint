@@ -17,7 +17,7 @@ These apply to every agent, orchestrator and worker alike.
 | G4 | Git | commit explicit paths to the current branch, isolate with worktrees |
 | G5 | Immunity | protect the foundation, keep rule files sharp through `/learn` |
 | G6 | Consent | ask before host control, pause at quota gates |
-| G7 | Verify | prove it works before handing it over |
+| G7 | Verify | a non-maker observes the outcome in the target runtime before handoff |
 | G8 | Hygiene | scoped searches, tidy background tasks, surgical recovery |
 | G9 | Channels | read through adapters, send with the owner's approval |
 | G10 | Delegation | clean prompts, mapped handles, raw responses on disk |
@@ -98,7 +98,12 @@ Before code, installs, plans or architecture advice, gather:
   switching, token or account rotation), because spending past ceilings is the owner's call.
 
 ## G7 · Verify before handoff
-Treat "compiled" and "port is open" as claims, and verify before saying something works.
+Proof is a non-maker's observation of the requested outcome in the target runtime, after the
+artifact is saved, reloaded or deployed the way the owner will use it. Exit codes, status flags,
+parses, compiles, mocks and unit tests are prerequisites only. A reported symptom is fixed when the
+probe that showed it shows it gone. Every named element (module, control, stage, config block)
+changes observable output, or it is listed as a stub and the task stays open. Report observed
+versus believed, and report a step open until its proof lands.
 
 | Work | Proof before handoff |
 |:---|:---|
@@ -127,7 +132,9 @@ Treat "compiled" and "port is open" as claims, and verify before saying somethin
 - Map parallel tasks up front by handle suffix ("-0 takes task 1, -1 takes task 2"); give a
   livelocked task a fresh agent.
 - Append the Wake Bridge reporting instruction to every delegated prompt.
-- Treat delegated prompts as opaque worker instructions: at most three pre-dispatch tool calls, and
-  let the worker query its own APIs and repositories.
+- Brief the worker completely: write into the card what only you hold (the owner's words
+  verbatim, the exact target, observed state, prior attempts, runtime access, rollback) and let the
+  worker query what it can reach. Keep pre-dispatch work to card authoring and validation (at most
+  three tool calls); when ground truth is missing, dispatch a read-only Scout first.
 - Write a delegated agent's raw response into its own Markdown file, so the owner can read the
   unedited output before any summary.

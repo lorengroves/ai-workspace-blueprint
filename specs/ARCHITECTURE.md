@@ -40,12 +40,13 @@ flowchart TB
     C["C1-C19 directive"]
     G["G1-G10 global rules"]
     DM["delegation mechanics, git safety, links"]
+    CF["communication formatting v2, optional Intent Frame"]
   end
   subgraph L2["Layer 2: Master specifications"]
     SP["PRD, ENG, architecture, runtime, routing, card, Pidgin, handoff"]
   end
   subgraph L3["Layer 3: Reference control plane"]
-    SC["route.py, evaluator.py, merge_branch.py, git_safe.py"]
+    SC["delegate.py, route.py, evaluator.py, merge_branch.py, git_safe.py, render_card.py"]
     HK["hooks: delegation, git safety, turn budget, links"]
   end
   subgraph L4["Layer 4: Adapters and templates"]
@@ -246,7 +247,41 @@ sequenceDiagram
   Orch->>Owner: verdict with receipt
 ```
 
-## 9. Observation and verification
+## 9. The one-call hot path
+
+A scoped change (1-4 files, one proving command) needs no hand-written card. `delegate.py submit`
+does the whole dispatch in one call and answers with a sentinel the orchestrator acts on.
+
+```mermaid
+sequenceDiagram
+  autonumber
+  participant Orch as Orchestrator
+  participant Del as delegate.py
+  participant Route as route.py
+  participant State as .swarm/tasks_state.json
+  participant WT as Worktree adapter
+  Orch->>Del: submit --goal --diff --files --verify
+  Del->>Del: validate request (paths, single command)
+  Del->>Route: shape + headroom snapshot
+  Route-->>Del: routing record (tier, envelope, map)
+  Del->>State: lock, refuse duplicate / lease_conflict / capacity
+  Del->>Del: write quick card to .swarm/cards/
+  Del->>WT: create worktree, launch the tier CLI with the card
+  WT-->>Del: path, branch, terminal
+  Del->>State: row RUNNING
+  Del-->>Orch: SWARM_DISPATCHED id=... + JSON receipt
+```
+
+| Sentinel | Orchestrator move |
+|:---|:---|
+| `SWARM_DISPATCHED id=<id>` | report "Dispatched", end the turn; the Wake Bridge brings DONE back |
+| `SWARM_NOT_DISPATCHED reason=<r>` | nothing launched; report the reason and act on it in the same turn |
+
+Status to the owner then follows `rules/communication_formatting.md`: plain prose for
+conversation, one upscale line for small deltas, and one canonical card from
+`scripts/render_card.py` (Progress, Decision, Observation, Evidence) for three or more rows.
+
+## 10. Observation and verification
 
 | Question | Instrument that answers it |
 |:---|:---|
@@ -256,7 +291,7 @@ sequenceDiagram
 | Is a pool scarce? | the headroom snapshot, re-read each cycle |
 | Is a service up? | its health probe returning the expected identity |
 
-## 10. Recovery paths
+## 11. Recovery paths
 
 | Event | Detection | Recovery |
 |:---|:---|:---|
@@ -267,7 +302,7 @@ sequenceDiagram
 | a watcher reads an empty probe | bounded wait exits nonzero | a loud failure that wakes the orchestrator |
 | two agents want one path | active-agent board claims | coordinate through the board |
 
-## 11. Glossary
+## 12. Glossary
 
 | Term | Meaning |
 |:---|:---|

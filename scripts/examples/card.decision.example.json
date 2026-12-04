@@ -1,0 +1,14 @@
+{
+  "layout": "decision",
+  "observed_at": "2026-12-04T18:05:00+00:00",
+  "rev": "r2",
+  "next": "Answer A or B in your own words",
+  "title": "Which store backs the task ledger?",
+  "options": [
+    {"label": "A", "detail": "SQLite with WAL: one file, no daemon, fits a single workstation", "recommended": true},
+    {"label": "B", "detail": "Postgres container: multi-host ready, adds a service to supervise"}
+  ],
+  "paused": "swarm-demo-2 schema migration",
+  "still_running": "swarm-demo-3 API handlers",
+  "waiting_since": "2026-12-04T17:58:00+00:00"
+}
